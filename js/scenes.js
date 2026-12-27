@@ -346,7 +346,9 @@
     let id = Maker.now.id, now = null, two = 0, yaw = -.6, want = -.6, sig = '', pop = 1, play = 0;
     const lineM = new THREE.MeshBasicMaterial({ color: '#2c2f86', toneMapped: false }), rule = [0, 1, 2].map(() => { const g = new THREE.Group(); for (let i = 0; i < 3; i++) g.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), lineM)); spin.add(g); return g; });
     const v = new THREE.Vector3(), tags = ['dimL', 'dimW', 'dimH'].map($);
-    const pin = (el, x, y, z) => { v.set(x, y, z).applyMatrix4(spin.matrixWorld).project(st.cam); const c = st.gl.domElement; const px = clamp((v.x + 1) / 2 * c.clientWidth, 48, c.clientWidth - 48), py = clamp((1 - v.y) / 2 * c.clientHeight, 20, c.clientHeight - 20); el.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%)`; };
+    const pin = (el, x, y, z) => { v.set(x, y, z).applyMatrix4(spin.matrixWorld).project(st.cam); const c = st.gl.domElement; const px = clamp((v.x + 1) / 2 * c.clientWidth, 48, c.clientWidth - 48), py = clamp((1 - v.y) / 2 * c.clientHeight, 20, c.clientHeight - 20); el.style.transform = `translate(${px}px,${py}px) translate(-50%,-50%)`; el.at = [px, py]; };
+    // Small models: slide the two floor labels apart so both stay readable
+    const part = (a, b) => { if (a.hidden || b.hidden || !a.at || !b.at) return; const need = (a.offsetWidth + b.offsetWidth) / 2 + 6, dx = b.at[0] - a.at[0], gap = need - Math.abs(dx); if (gap <= 0 || Math.abs(b.at[1] - a.at[1]) > a.offsetHeight + 4) return; const d = dx < 0 ? -gap / 2 : gap / 2; a.style.transform = `translate(${a.at[0] - d}px,${a.at[1]}px) translate(-50%,-50%)`; b.style.transform = `translate(${b.at[0] + d}px,${b.at[1]}px) translate(-50%,-50%)`; };
     // The rulers stay on the sides that face the viewer, however the model is turned
     const sides = () => { const c = Math.cos(yaw) < 0 ? -1 : 1, n = Math.sin(yaw) > 0 ? -1 : 1; return { L: c, W: n, Hx: -c, Hz: n }; }; let at = sides();
     const goal = () => Maker.now.v.map(n => n / 1000);
@@ -373,7 +375,7 @@
       M.coat.color.set(n.colour);
       const grow = id !== n.id ? pop : pop < 1 ? 1 + 2.2 * (pop - 1) ** 3 + 1.2 * (pop - 1) ** 2 : 1; spin.scale.setScalar(Math.max(.01, grow));
       spin.rotation.y = yaw - (1 - pop) * (id !== n.id ? -1.2 : 1.2); spin.updateMatrixWorld(); st.cam.updateMatrixWorld();
-      pin(tags[0], 0, .02, (info.z / 2 + .16) * at.L); pin(tags[1], (info.x / 2 + .16) * at.W, .02, 0); pin(tags[2], (info.x / 2 + .16) * at.Hx, now[2] / 2, info.z / 2 * at.Hz);
+      pin(tags[0], 0, .02, (info.z / 2 + .16) * at.L); pin(tags[1], (info.x / 2 + .16) * at.W, .02, 0); pin(tags[2], (info.x / 2 + .16) * at.Hx, now[2] / 2, info.z / 2 * at.Hz); part(tags[0], tags[1]);
       tags.forEach((el, i) => { el.textContent = n.tags[i]; el.style.opacity = n.tags[i] && pop > .8 && id === n.id ? 1 : 0; });
       return move || yaw !== want;
     };

@@ -400,3 +400,25 @@ h1 .w>span{display:inline-block;animation:up .9s calc(var(--i)*70ms + .1s) cubic
  .where address{padding-block:36px}.where dl{margin-top:20px}.where dl div{padding:8px 0}.films,.ask{padding-block:44px}}
 @media(min-width:1081px){.wall{justify-content:flex-start}}
 @media(min-width:1081px) and (max-height:800px){.contact{padding-block:26px 28px}.contact .lead{display:none}.contact fieldset{margin-top:8px}.contact .picks label{min-height:54px;padding:4px 10px}.contact fieldset:has(.qty) legend{float:left;margin:9px 18px 0 0}.contact textarea{height:50px;min-height:50px}.contact .acts{margin-top:12px}.contact .note{font-size:14px}}
+/* Phones and tablets */
+@media(max-width:800px){
+ .rise.in{transition:opacity .4s calc(var(--i,0)*40ms),transform .5s calc(var(--i,0)*40ms) cubic-bezier(.16,.9,.24,1)}
+ .custom{display:flex;flex-direction:column;overflow:clip;padding:40px 0 36px}
+ .custom form{display:contents}
+ .custom form>*{margin-inline:var(--x);order:4}
+ .custom form>h2{order:0}.custom form>h2+p{order:1;margin-top:10px}
+ .kinds{order:2;padding-block:16px 10px;flex:none}
+ .custom .view{order:3;position:sticky;top:68px;z-index:2;height:min(60vw,34svh,320px);background:linear-gradient(#fdfdfe,#eeeff5);box-shadow:0 8px 14px -10px #1d1f5e50}
+ .custom label{margin-top:12px}.custom .opts{margin-top:14px}
+ .tools{gap:10px}.tools input{flex:1 1 100%}.tools select{flex:1 1 0;min-width:0}
+}
+@media(min-width:600px) and (max-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.shed{display:grid}}
+@media(max-width:560px){
+ .say h1{font-size:clamp(42px,12.6vw,56px)}.say .acts{display:grid;grid-template-columns:1.35fr 1fr;gap:10px}.say .acts .btn{padding-inline:8px;text-align:center;justify-content:center;white-space:nowrap}
+ .hero .view{height:min(70vw,300px)}
+}
+@media(max-width:1080px){.foot .brand{white-space:nowrap}}
+@media(min-width:801px) and (max-width:1080px){.cols{grid-template-columns:1fr 1.3fr 1.5fr}.cols>:first-child{grid-column:1/-1}}
+@media(min-width:801px) and (max-height:520px){.pinned .steps img{display:none}.pinned .steps h3{font-size:36px}.pinned .steps p{font-size:17px}.custom .view{position:sticky;top:68px;align-self:start;min-height:0;height:calc(100svh - 68px)}.custom{overflow:clip}.hero .view{min-height:0}}
+@media(max-width:800px){.custom form>p,.custom form>h2+p{margin-inline:var(--x)}}
+@media(max-width:800px){.item .custom .view{margin-top:18px}}
