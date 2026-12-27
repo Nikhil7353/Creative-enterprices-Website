@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<title>Creative Enterprises Pune</title>
+<meta name="claude:search" content="Company website for Creative Enterprises, a material handling equipment manufacturer in Pune. Visitors turn, fold and recolour a 3D platform trolley, browse and search 46 trolleys, racks and carts with prices, and size a custom trolley, and build an enquiry to send on WhatsApp. Scrolling turns a steel sheet into a finished trolley. Indigo and yellow, tall signboard lettering, workshop photos.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Creative Enterprises makes platform trolleys, wire mesh trolleys, gas cylinder trolleys, tool trolleys and metal shoe racks in Chikhali, Pune. See 46 products with prices and get a quote.">
+<meta name="theme-color" content="#2c2f86">
+<link rel="icon" href="img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"LocalBusiness","name":"Creative Enterprises","url":"https://creativenterprisesindia.in/","telephone":"+918530442227","email":"creativeenterprises1992@gmail.com","foundingDate":"2015","address":{"@type":"PostalAddress","streetAddress":"Gat No. 1323/1, Matruchaya Building, Zenda Chowk, Kudalwadi, Chikhali","addressLocality":"Pune","postalCode":"411062","addressRegion":"Maharashtra","addressCountry":"IN"},"openingHoursSpecification":{"@type":"OpeningHoursSpecification","dayOfWeek":["Friday","Saturday","Sunday","Monday","Tuesday","Wednesday"],"opens":"09:00","closes":"17:30"},"sameAs":["https://www.facebook.com/people/Creative-Enterprises/100066866160141/","https://www.instagram.com/creativenterprisesindia2025/","https://www.linkedin.com/in/creative-enterprises-2a770b16b/"]}
+</script>
+</head>
+<body>
+<a class="skip" href="#products">Skip to products</a>
+
+<header class="top">
+  <a class="brand" href="#home"><img src="img/logo.webp" alt="" width="62" height="47"><span>Creative Enterprises</span></a>
+  <nav id="nav" aria-label="Main">
+    <a href="#products">Products</a>
+    <a href="#making">How we make it</a>
+    <a href="#about">About</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#questions">Questions</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <a class="btn go enq" href="#contact">Enquiry <b id="count" hidden>0</b></a>
+  <button id="menu" class="menu" aria-expanded="false" aria-controls="nav" aria-label="Menu"><i></i><i></i></button>
+</header>
+
+<main>
+<section class="hero" id="home">
+  <div class="say">
+    <h1 id="h1"><span class="ln">Trolleys, racks</span> <span class="ln">and carts,</span> <span class="ln">built in Pune</span></h1>
+    <p>Strong material handling equipment for factories, warehouses, hospitals and homes across Maharashtra.</p>
+    <p class="acts"><a class="btn go" href="#products">See all 46 products</a><a class="btn line" data-wa href="https://wa.me/918530442227">WhatsApp us</a></p>
+    <ul class="facts"><li><b>2015</b> Making since</li><li><b>1000 kg</b> Trolleys up to</li><li><b>Any size</b> Made to order</li></ul>
+  </div>
+  <div class="stage">
+    <div class="view"><canvas id="trolley" tabindex="0" role="img" aria-label="A 3D foldable platform trolley. Drag, or use the left and right arrow keys, to turn it."></canvas></div>
+    <img id="still" src="img/p/foldable-platform-trolley.webp" alt="Yellow foldable platform trolleys, one folded and one open" hidden>
+    <div class="rig" id="rig">
+      <p><b>Foldable platform trolley</b><span>600 × 900 mm, carries 300 kg. Drag to turn it.</span></p>
+      <div class="ctl">
+        <button id="fold" aria-pressed="false">Fold the handle</button>
+        <button id="load" aria-pressed="false">Load it</button>
+        <div class="sw" id="sw" role="group" aria-label="Powder coat colour"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="clients" aria-label="Clients">
+  <p>Trusted by leading industries across India</p>
+  <div class="belt"><div id="logos"></div></div>
+</section>
+
+<section class="band" id="products">
+  <div class="head">
+    <h2>Find the right equipment</h2>
+    <p>Choose a range or search. Add what you need to your enquiry and send it to us in one message.</p>
+  </div>
+  <div class="ranges" id="ranges" role="group" aria-label="Product ranges"></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Search trolleys, racks, 500 kg" aria-label="Search products" autocomplete="off">
+    <select id="sort" aria-label="Sort products"><option value="">Our order</option><option value="up">Price, low to high</option><option value="down">Price, high to low</option></select>
+    <span id="found" role="status"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="more"><button class="btn ink" id="all">Show all products</button></p>
+</section>
+
+<section class="making" id="making">
+  <div class="weld">
+    <img src="img/welder.webp" alt="Welder in a yellow helmet joining a steel frame, sparks flying">
+    <canvas id="sparks" aria-hidden="true"></canvas>
+    <div>
+      <h2>Cut, bent and coated under one roof</h2>
+      <p>Skilled workers and our own machinery keep every piece accurate, with quality checks at each stage. Scroll to turn a steel sheet into a trolley.</p>
+    </div>
+  </div>
+  <div class="track" id="track">
+    <div class="pin">
+      <canvas id="build" role="img" aria-label="A steel sheet is laser cut, bent, powder coated and assembled into a platform trolley as you scroll"></canvas>
+      <ol class="steps" id="steps">
+        <li><img src="img/machine1.webp" alt="Laser head cutting shapes from a steel sheet"><h3>Laser cutting</h3><p>Smooth edges and accurate shapes in mild steel, stainless steel and aluminium.</p></li>
+        <li><img src="img/machine2.webp" alt="Blue and black CNC press brake"><h3>CNC bending</h3><p>Consistent angles and clean finishes, even on complex sheet metal designs.</p></li>
+        <li><img src="img/machine3.webp" alt="Powder coating booth with a spray unit"><h3>Powder coating</h3><p>A uniform, corrosion-resistant surface that holds its colour.</p></li>
+        <li><img src="img/infra2.webp" alt="Work benches along the factory wall"><h3>Assembly</h3><p>Castors, mat and handle go on, and the trolley is ready to work.</p></li>
+      </ol>
+      <div class="rail" id="rail" role="group" aria-label="Jump to a stage"></div>
+    </div>
+  </div>
+</section>
+
+<section class="custom" id="custom">
+  <div class="kinds" id="kinds" role="group" aria-label="Product to size"></div>
+  <div class="view"><canvas id="maker" role="img" aria-label="A 3D model that changes to the size you choose"></canvas><span class="dim" id="dimL"></span><span class="dim" id="dimW"></span><span class="dim" id="dimH"></span></div>
+  <form id="make">
+    <h2>Need a size that isn't listed?</h2>
+    <p>Pick a product, set the size and watch it change. We build to your dimensions and finish, in mild steel or stainless steel.</p>
+    <div id="sizes"></div>
+    <div class="opts"><div role="group" aria-label="Options" id="mH"></div><div class="sw" id="mC" role="group" aria-label="Powder coat colour"></div></div>
+    <p class="acts"><a class="btn go" href="#contact" id="askcustom">Ask for this build</a></p>
+    <p class="note">Need it bigger or smaller than this? Tell us, we make any size. We confirm the design and the price first.</p>
+  </form>
+</section>
+
+<section class="band about" id="about">
+  <div class="words">
+    <h2>A Pune manufacturer, since 2015</h2>
+    <p>Creative Enterprises was established in 2015 and makes a wide range of material handling equipment from its unit in Chikhali: platform, wire mesh, cylinder, tool and garbage trolleys, storage carts, workstations and metal shoe racks.</p>
+    <p>Customers come to us for a fine finish, durable builds, competitive pricing and delivery on time.</p>
+    <dl>
+      <div><dt>Business</dt><dd>Manufacturer and service provider</dd></div>
+      <div><dt>GST number</dt><dd>27BKQPP0760H1ZT</dd></div>
+      <div><dt>Payment</dt><dd>Cash, credit card, cheque, DD, online</dd></div>
+      <div><dt>Shipment</dt><dd>By road</dd></div>
+    </dl>
+    <p><a class="btn ink" href="assets/pdf/Creative-Enterprises-1-catlog.pdf">Open the brochure (PDF)</a></p>
+  </div>
+  <div class="shed">
+    <figure class="gate"><img src="img/infra1.webp" alt="Outside the blue steel factory shed" loading="lazy"><i class="shutter" aria-hidden="true"></i><figcaption>Our unit in Chikhali</figcaption></figure>
+    <figure><img src="img/infra2.webp" alt="Work benches along the factory wall" loading="lazy"><figcaption>Fabrication area</figcaption></figure>
+    <figure><img src="img/infra3.webp" alt="The open manufacturing floor" loading="lazy"><figcaption>Manufacturing floor</figcaption></figure>
+  </div>
+</section>
+
+<section class="band reviews" id="reviews">
+  <div class="top-line"><h2>What our customers say</h2><p><button type="button" id="rprev" aria-label="Previous review">←</button><button type="button" id="rnext" aria-label="Next review">→</button></p></div>
+  <ul id="rlist" tabindex="0" aria-label="Customer reviews">
+    <li><figure class="photo"><div class="pic"><img src="img/r/1.webp" alt=""></div><div class="say-it"><blockquote>Amazing experience! The foldable platform trolley is <mark>lightweight yet very sturdy</mark>. Truly a reliable supplier in Pune with quick response and smooth delivery.</blockquote><figcaption>Anushka</figcaption><a href="#products" data-see="platform">See our platform trolleys</a></div></figure></li>
+    <li><figure><div class="pic"><img src="img/r/2.webp" alt=""></div><div class="say-it"><blockquote>Very impressed with the industrial cage trolley quality. <mark>Strong, durable, and perfect for warehouse work</mark>. One of the best dealers in Pune.</blockquote><figcaption>Patil Jaya</figcaption><a href="#products" data-see="mesh">See our cage trolleys</a></div></figure></li>
+    <li><figure><div class="pic"><img src="img/r/3.webp" alt=""></div><div class="say-it"><blockquote>Top-class quality! The tool trolley is <mark>well-designed and heavy-duty</mark>. Highly recommended for workshops. Super-fast delivery and great customer support.</blockquote><figcaption>Abhijeet</figcaption><a href="#products" data-see="tool">See our tool trolleys</a></div></figure></li>
+    <li><figure class="photo"><div class="pic"><img src="img/r/4.webp" alt=""></div><div class="say-it"><blockquote>The stainless steel trolley is <mark>premium quality, rust-free, and durable</mark>. Definitely one of the most reliable manufacturers in Pune.</blockquote><figcaption>Prasad N. Sambarekar</figcaption><a href="#products" data-see="platform">See our platform trolleys</a></div></figure></li>
+    <li><figure><div class="pic"><img src="img/r/5.webp" alt=""></div><div class="say-it"><blockquote>Great product quality! The wall-mounted shoe rack <mark>fits perfectly in my home</mark>. Truly the best Shoe Rack Manufacturer in Pune — excellent support.</blockquote><figcaption>Akash</figcaption><a href="#products" data-see="shoe">See our shoe racks</a></div></figure></li>
+  </ul>
+  <div class="faces" id="rwho" role="group" aria-label="Choose a review"></div>
+</section>
+
+<section class="band films">
+  <h2>Watch them at work</h2>
+  <div>
+    <a href="https://www.youtube.com/watch?v=8VBhFSip20A"><img src="img/p/foldable-platform-trolley.webp" alt="" loading="lazy"><span>Foldable platform trolley</span></a>
+    <a href="https://www.youtube.com/watch?v=fbCKskxbkL4"><img src="img/p/shoe-rack-for-home.webp" alt="" loading="lazy"><span>Shoe rack for home</span></a>
+    <a href="https://www.youtube.com/watch?v=k3TKOK7aL0g"><img src="img/p/metal-shoes-rack.webp" alt="" loading="lazy"><span>Metal shoe rack</span></a>
+  </div>
+</section>
+
+<section class="band ask" id="questions">
+  <h2>Common questions</h2>
+  <div>
+    <details name="faq" open><summary>Do you deliver across Pune and Pimpri Chinchwad?</summary><p>Yes. We deliver to Chikhali, Bhosari, Moshi, Talawade, Nigdi, Chinchwad, Pimpri, Chakan, Talegaon, Wakad and Hinjewadi, and across Maharashtra.</p></details>
+    <details name="faq"><summary>Can you make a customised trolley?</summary><p>Yes. We manufacture to your size, load capacity and design. Send us the requirement and we will quote for it.</p></details>
+    <details name="faq"><summary>Which platform trolleys do you make?</summary><p>Foldable, fixed handle, double handle, flat top and heavy duty platform trolleys, for factories, warehouses and workshops.</p></details>
+    <details name="faq"><summary>Can I buy a shoe rack for my home directly from you?</summary><p>Yes. We sell metal and wall mounted shoe racks direct to homes, offices and shops across PCMC and Maharashtra.</p></details>
+    <details name="faq"><summary>Do you supply cylinder trolleys to hospitals?</summary><p>Yes. We make oxygen, single and double gas cylinder trolleys for hospitals, clinics and industrial customers.</p></details>
+  </div>
+</section>
+
+<section class="band contact" id="contact">
+  <form id="form" autocomplete="on">
+    <h2>Send your enquiry</h2>
+    <p class="lead">Tap what you need. We write the message for you.</p>
+    <div id="basket"></div>
+    <fieldset><legend>What are you looking for?</legend><div class="picks" id="picks"></div></fieldset>
+    <fieldset><legend>How many?</legend><div class="qty"><label><input type="radio" name="qty" value="1 to 4 pieces"><span>1 to 4</span></label><label><input type="radio" name="qty" value="5 to 20 pieces"><span>5 to 20</span></label><label><input type="radio" name="qty" value="More than 20 pieces"><span>More than 20</span></label><label><input type="radio" name="qty" value="Not sure of the quantity yet"><span>Not sure yet</span></label></div></fieldset>
+    <div class="pair">
+      <p><label for="name">Your name</label><input id="name" autocomplete="name"></p>
+      <p><label for="place">Company or city</label><input id="place" autocomplete="organization"></p>
+    </div>
+    <label for="need">Size, load or colour <small>(optional)</small></label><textarea id="need" rows="3" placeholder="Example: 900 × 600 mm, carries 300 kg, blue"></textarea>
+    <p class="acts"><a class="btn wapp" id="sendwa" target="_blank" rel="noopener" href="https://wa.me/918530442227"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>Send on WhatsApp</a><a class="btn line" id="sendmail" href="mailto:creativeenterprises1992@gmail.com">Send by email</a></p>
+    <p class="note">WhatsApp or your email app opens with the message ready. Nothing is sent until you press send there.</p>
+  </form>
+  <div class="side">
+    <h3>Your message</h3>
+    <div class="chat">
+      <p class="who"><img src="img/logo.webp" alt=""><span><b>Creative Enterprises</b><small id="hours"></small></span></p>
+      <div class="wall"><p class="msg" id="msg" aria-live="off"></p><p class="dots" aria-hidden="true"><i></i><i></i><i></i></p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<section class="where" id="visit">
+  <address>
+    <h2>Visit our unit</h2>
+    <p class="spot">Gat No. 1323/1, Matruchaya Building, Zenda Chowk, Kudalwadi, Chikhali, Pune 411062, Maharashtra</p>
+    <p class="acts"><a class="btn go" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=18.67753,73.79987">Get directions</a><a class="btn line" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=18.67753,73.79987">Open in Google Maps</a></p>
+    <dl><div><dt>Open</dt><dd>Friday to Wednesday, 9 am to 5:30 pm</dd></div><div><dt>Closed</dt><dd>Thursday</dd></div><div><dt>Phone</dt><dd><a href="tel:+918530442227">+91 85304 42227</a></dd></div><div><dt>Email</dt><dd><a href="mailto:creativeenterprises1992@gmail.com">creativeenterprises<wbr>1992@gmail.com</a></dd></div></dl>
+  </address>
+  <iframe title="Google Map showing Creative Enterprises in Chikhali, Pune" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3780.1806877!2d73.79987!3d18.67753!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMTjCsDQwJzM5LjEiTiA3M8KwNDcnNTkuNSJF!5e0!3m2!1sen!2sin!4v1728612914187!5m2!1sen!2sin"></iframe>
+</section>
+
+<footer class="foot">
+  <div class="cols">
+    <div><a class="brand" href="#home"><img src="img/logo.webp" alt="" width="62" height="47"><span>Creative Enterprises</span></a>
+      <p>Trolleys, racks and material handling equipment, made in Chikhali, Pune since 2015.</p></div>
+    <nav aria-label="Footer"><h3>Explore</h3><a href="#products">Products</a><a href="#making">How we make it</a><a href="#custom">Custom sizes</a><a href="#about">About</a><a href="#reviews">Reviews</a></nav>
+    <div><h3>Contact</h3><a href="tel:+918530442227">+91 85304 42227</a><a href="mailto:creativeenterprises1992@gmail.com">creativeenterprises<wbr>1992@gmail.com</a><a href="#contact">Send an enquiry</a><a href="#visit">Find us on the map</a></div>
+    <nav aria-label="Social"><h3>Follow us</h3><div class="socs">
+      <a class="soc" style="--c:#1877f2" href="https://www.facebook.com/people/Creative-Enterprises/100066866160141/" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg><span>Facebook</span></a>
+      <a class="soc" style="--c:#d62976" href="https://www.instagram.com/creativenterprisesindia2025/" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z"/></svg><span>Instagram</span></a>
+      <a class="soc" style="--c:#0a66c2" href="https://www.linkedin.com/in/creative-enterprises-2a770b16b/" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg><span>LinkedIn</span></a>
+      <a class="soc" style="--c:#0f8a4b" data-wa href="https://wa.me/918530442227" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>WhatsApp</span></a>
+    </div></nav>
+  </div>
+  <small>© <span id="yr">2026</span> Creative Enterprises. All rights reserved.</small>
+</footer>
+
+<div class="dock"><a href="tel:+918530442227">Call</a><a data-wa href="https://wa.me/918530442227">WhatsApp</a></div>
+
+<script src="js/data.js"></script>
+<script src="js/shared.js"></script>
+<script src="js/maker.js"></script>
+<script src="js/app.js"></script>
+<script src="js/motion.js"></script>
+<script src="js/three.min.js" defer></script>
+<script src="js/scenes.js" defer></script>
+</body>
+</html>

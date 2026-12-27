@@ -1,0 +1,6 @@
+# Old addresses keep working (Netlify)
+/about  /#about  301
+/products  /#products  301
+/category  /#products  301
+/contact  /#contact  301
+/assets/pdf/creative-enterprises-1-catlog.pdf  /assets/pdf/Creative-Enterprises-1-catlog.pdf  301
