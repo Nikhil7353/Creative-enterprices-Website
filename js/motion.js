@@ -26,6 +26,20 @@
   names.forEach((n, i) => { n.onclick = () => show(i); });
   list.onkeydown = e => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); show(Math.max(0, Math.min(slides.length - 1, at + d))); } };
 
+  // Sideways rows (ranges, size maker, videos): arrows and a faded edge show there is more, and the row nudges once
+  for (const row of all('#ranges,#kinds,.films>div')) {
+    const box = row.parentElement; if (getComputedStyle(box).position === 'static') box.style.position = 'relative';
+    const arrow = d => { const b = document.createElement('button'); b.type = 'button'; b.className = 'more-x'; b.dataset.d = d; b.setAttribute('aria-label', d > 0 ? 'Show more' : 'Go back'); b.textContent = d > 0 ? '→' : '←'; b.hidden = true;
+      b.onclick = () => row.scrollBy({ left: d * row.clientWidth * .7, behavior: calm ? 'auto' : 'smooth' }); row.after(b); return b; };
+    const next = arrow(1), back = arrow(-1);
+    const look = () => { const left = row.scrollLeft > 12, right = row.scrollWidth - row.clientWidth - row.scrollLeft > 12;
+      row.classList.toggle('cut-r', right); row.classList.toggle('cut-l', left); next.hidden = !right; back.hidden = !left;
+      next.style.top = back.style.top = row.offsetTop + row.offsetHeight / 2 + 'px'; };
+    row.addEventListener('scroll', look, { passive: true }); new ResizeObserver(look).observe(row); addEventListener('load', look); look();
+    if (!calm) new IntersectionObserver(([e], io) => { if (!e.isIntersecting) return; io.disconnect(); look(); if (next.hidden || row.scrollLeft) return;
+      setTimeout(() => { if (row.scrollLeft < 2) row.animate([{ transform: 'none' }, { transform: 'translateX(-46px)' }, { transform: 'none' }], { duration: 1100, easing: 'cubic-bezier(.5,0,.2,1)' }); }, 700); }, { threshold: .8 }).observe(row);
+  }
+
   if (!calm) {
     // Headline rises word by word
     const h = $('h1'); let n = 0;

@@ -32,7 +32,7 @@ const Maker = (() => {
     type = TYPES.find(t => t.id === id) || TYPES[0];
     $('sizes').innerHTML = type.sizes.map(([n, a, b, s], i) => `<label for="m${i}">${n} <output id="o${i}"></output></label><input id="m${i}" type="range" min="${a}" max="${b}" step="${s}" value="${kept[type.id].v[i]}">`).join('');
     $('mH').innerHTML = type.opts.map(([v, n]) => `<button type="button" value="${v}">${n}</button>`).join('');
-    for (const b of $('kinds').children) {
+    for (const b of $('kinds').querySelectorAll('button')) {
       const on = b.dataset.kind === type.id; b.setAttribute('aria-pressed', on);
       if (on) $('kinds').scrollTo({ left: b.offsetLeft - ($('kinds').clientWidth - b.offsetWidth) / 2, behavior: 'smooth' });
     }

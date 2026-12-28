@@ -470,3 +470,11 @@ h1 .w>span{display:inline-block;animation:up .9s calc(var(--i)*70ms + .1s) cubic
 .btn>svg{width:22px;height:22px;flex:none;fill:currentColor}
 @media(max-width:380px){.say .btn>svg{width:18px;height:18px}.say .acts .btn{gap:5px;padding-inline:5px;font-size:15px}}
 @media(max-width:350px){.say .acts{grid-template-columns:1.1fr 1fr}.say .acts .btn{font-size:14px}}
+/* Arrows on rows that scroll sideways */
+.more-x{position:absolute;z-index:2;right:10px;width:46px;height:46px;margin-top:-23px;border:0;border-radius:50%;background:linear-gradient(115deg,#5f68e8,#4f58d8 45%,#6a4fd0);color:#fff;font-size:22px;line-height:1;box-shadow:0 8px 20px -6px #1d1f5eb3,0 0 0 4px #ffffffb3;order:2}
+.more-x[data-d="-1"]{right:auto;left:10px}.more-x[hidden]{display:none}.more-x:active{transform:scale(.92)}
+.cut-r{mask-image:linear-gradient(90deg,#000 calc(100% - 76px),#0003)}.cut-l{mask-image:linear-gradient(270deg,#000 calc(100% - 76px),#0003)}
+.cut-l.cut-r{mask-image:linear-gradient(90deg,#0003,#000 76px,#000 calc(100% - 76px),#0003)}
+@media(max-width:800px){.films a{align-items:stretch}}
+@media(max-width:420px){.ranges{grid-auto-columns:136px}}
+.films span{flex:1}
