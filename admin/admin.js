@@ -8,7 +8,7 @@
     e.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false)); return e;
   };
   const copy = v => JSON.parse(JSON.stringify(v)), text = v => JSON.stringify(v);
-  let base, original = {}, work, saved, etag = '', asks = { list: [], total: 0 }, tab = 'products', find = '', kind = '', oldAsks = false;
+  let base, original = {}, work, saved, etag = '', asks = { list: [], total: 0 }, tab = 'products', find = '', kind = '', oldAsks = false, page = 1, askPage = 1;
 
   async function call(path, method = 'GET', body) {
     let r; try { r = await fetch(`/api/${path}`, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) }); } catch { throw new Error('No connection. Check the internet and try again.'); }
@@ -90,15 +90,26 @@
   const toggle = (label, on, set) => h('label', { className: 'switch' }, h('input', { type: 'checkbox', checked: on, 'aria-label': label, onchange: e => set(e.target.checked) }), h('span', {}, label));
   const priceOf = v => { const t = v.replace(/[₹,\s]/g, ''); return t === '' ? null : /^\d+$/.test(t) && +t > 0 ? +t : NaN; };
 
+  // Ten at a time, with page numbers below. A page that no longer exists falls back to the last one
+  const SIZE = 10;
+  function pages(list, at, go) {
+    const last = Math.max(1, Math.ceil(list.length / SIZE)), now = Math.min(at, last), from = (now - 1) * SIZE;
+    const b = (t, to, label, more = {}) => h('button', { type: 'button', 'aria-label': label, onclick: () => { go(to); scrollTo(0, 0); document.querySelector('.pages [aria-current]')?.focus({ preventScroll: true }); }, ...more }, t);
+    const near = [...Array(last).keys()].map(i => i + 1).filter(i => last < 8 || i === 1 || i === last || Math.abs(i - now) < 2);
+    return { now, part: list.slice(from, from + SIZE), text: list.length ? `${from + 1} to ${Math.min(from + SIZE, list.length)} of ${list.length}` : 'None',
+      nav: last > 1 ? h('nav', { className: 'pages', 'aria-label': 'Pages' }, b('Back', now - 1, 'Previous page', { disabled: now === 1 }), ...near.flatMap((i, k) => [k && i - near[k - 1] > 1 ? h('span', {}, '…') : null, b(String(i), i, `Page ${i}`, { 'aria-current': i === now && 'page' })]), b('Next', now + 1, 'Next page', { disabled: now === last })) : '' };
+  }
+
   const PAGES = {
     products() {
-      const list = h('ul', { className: 'rows' }), empty = h('p', { className: 'none' }, 'No product matches that.'), total = h('p', {});
+      const list = h('ul', { className: 'rows' }), empty = h('p', { className: 'none' }, 'No product matches that.'), total = h('p', {}), foot = h('div', {});
       const fill = () => {
         const words = find.toLowerCase().split(/\s+/).filter(Boolean);
         const show = work.products.filter(p => (!kind || (kind === 'hidden' ? p.hidden : kind === 'ask' ? !p.price : p.range === kind)) && words.every(w => `${p.name} ${rangeName(p.range)} ${Object.values(p.spec).join(' ')}`.toLowerCase().includes(w)));
-        total.textContent = `${show.length} of ${work.products.length} products. Leave a price empty to show "Ask for price".`;
+        const pg = pages(show, page, to => { page = to; fill(); }); page = pg.now; foot.replaceChildren(pg.nav);
+        total.textContent = `Showing ${pg.text} products. Leave a price empty to show "Ask for price".`;
         list.hidden = !show.length; empty.hidden = !!show.length;
-        list.replaceChildren(...show.map(p => {
+        list.replaceChildren(...pg.part.map(p => {
           const row = h('li', { className: p.hidden ? 'off' : '' },
             h('img', { src: thumb(p), alt: '', loading: 'lazy' }),
             h('div', { className: 'name' }, h('b', {}, p.name), h('small', {}, rangeName(p.range)), !original[p.id] && h('span', { className: 'tag' }, 'Added by you'), p.first && h('span', { className: 'tag' }, 'Shown first')),
@@ -110,25 +121,27 @@
           return row;
         }));
       };
-      const search = h('input', { type: 'search', placeholder: 'Search products', 'aria-label': 'Search products', value: find, oninput: e => { find = e.target.value; fill(); } });
-      const pick = h('select', { 'aria-label': 'Range', onchange: e => { kind = e.target.value; fill(); } }, ...[['', 'All ranges'], ...base.RANGES, ['hidden', 'Hidden products'], ['ask', 'No price yet']].map(([v, n]) => h('option', { value: v, selected: v === kind }, n)));
+      const search = h('input', { type: 'search', placeholder: 'Search products', 'aria-label': 'Search products', value: find, oninput: e => { find = e.target.value; page = 1; fill(); } });
+      const pick = h('select', { 'aria-label': 'Range', onchange: e => { kind = e.target.value; page = 1; fill(); } }, ...[['', 'All ranges'], ...base.RANGES, ['hidden', 'Hidden products'], ['ask', 'No price yet']].map(([v, n]) => h('option', { value: v, selected: v === kind }, n)));
       fill();
       const top = head('Products', '', h('button', { type: 'button', className: 'btn go', onclick: () => editProduct() }, 'Add a product')); top.lastChild.replaceWith(total);
-      return [top, h('div', { className: 'tools' }, search, pick), list, empty];
+      return [top, h('div', { className: 'tools' }, search, pick), list, empty, foot];
     },
 
     asks() {
       const show = asks.list.filter(a => !!a.done === oldAsks), when = t => new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+      const pg = pages(show, askPage, to => { askPage = to; draw(); }); askPage = pg.now;
       const mark = async (a, done) => { try { await call(`admin/enquiries/${a.key}`, 'PATCH', { done }); a.done = done; draw(); } catch (e) { say(e.message); } };
       return [head('Enquiries', 'A copy is kept when a visitor opens their enquiry in WhatsApp or email. They may not have pressed send there, so check your WhatsApp too.'),
-        h('div', { className: 'pick' }, ...[[false, 'Open'], [true, 'Done']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(v === oldAsks), onclick: () => { oldAsks = v; draw(); } }, `${n} (${asks.list.filter(a => !!a.done === v).length})`))),
-        show.length ? h('ul', { className: 'asks' }, ...show.map(a => {
+        h('div', { className: 'pick' }, ...[[false, 'Open'], [true, 'Done']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(v === oldAsks), onclick: () => { oldAsks = v; askPage = 1; draw(); } }, `${n} (${asks.list.filter(a => !!a.done === v).length})`))),
+        show.length ? h('ul', { className: 'asks' }, ...pg.part.map(a => {
           const digits = (a.phone || '').replace(/\D/g, ''), full = digits.length === 10 ? '91' + digits : digits;
           return h('li', { className: a.done ? 'old' : '' }, h('header', {}, h('b', {}, a.name || 'No name given'), h('small', {}, `${when(a.at)}, opened in ${a.way}`)), h('small', {}, [a.place, a.phone].filter(Boolean).join(', ') || 'No place or phone number given'), h('pre', {}, a.text),
             h('div', { className: 'acts' }, full.length > 9 && h('a', { className: 'btn go', href: `https://wa.me/${full}`, target: '_blank', rel: 'noopener' }, 'WhatsApp'), full.length > 9 && h('a', { className: 'btn line', href: `tel:+${full}` }, 'Call'),
               h('button', { type: 'button', className: 'btn line', onclick: () => mark(a, !a.done) }, a.done ? 'Move back to open' : 'Mark as done'),
               h('button', { type: 'button', className: 'quiet', onclick: e => sure(e.target, 'Delete', async () => { try { await call(`admin/enquiries/${a.key}`, 'DELETE'); asks.list = asks.list.filter(x => x !== a); asks.total--; draw(); } catch (x) { say(x.message); } }) }, 'Delete')));
         })) : h('p', { className: 'none' }, oldAsks ? 'Nothing is marked as done yet.' : 'No open enquiries.'),
+        pg.nav || null,
         asks.total > asks.list.length && h('p', {}, `Showing the newest ${asks.list.length} of ${asks.total}. Delete old ones to see the rest.`)].filter(Boolean);
     },
 
@@ -200,6 +213,7 @@
       if (!p && !d.img) { why.textContent = 'Choose a photo first.'; return; }
       d.price = v; d.spec = Object.fromEntries(rows.map(r => r.map(x => x.trim())).filter(([k, x]) => k && x));
       if (!p) { const slug = d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'product'; let id = slug.length > 1 ? slug : `product-${slug}`, i = 2; const start = id; while (work.products.some(x => x.id === id)) id = `${start}-${i++}`; d.id = id; }
+      if (!p) { find = kind = ''; page = 1; }
       await tryWith(() => { if (p) work.products[work.products.indexOf(p)] = d; else work.products.unshift(d); }, why);
     }, why => p && (original[p.id]
       ? !alike(p, original[p.id]) && h('button', { type: 'button', className: 'quiet', onclick: () => tryWith(() => { work.products[work.products.indexOf(p)] = copy(original[p.id]); }, why) }, 'Put back the original')

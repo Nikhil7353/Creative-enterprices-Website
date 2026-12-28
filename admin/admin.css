@@ -24,13 +24,14 @@ aside{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padd
 .tools{display:flex;gap:10px;margin-bottom:14px}.tools input{flex:2}.tools select{flex:1;max-width:260px}
 
 .rows{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--line);border-radius:12px}
-.rows>li{display:grid;grid-template-columns:64px minmax(0,1fr) 150px 116px auto;gap:6px 18px;align-items:center;padding:12px 16px}.rows>li+li{border-top:1px solid var(--line)}
-.rows img{width:64px;height:64px;object-fit:contain;background:var(--tile);border-radius:8px}.rows .off img{opacity:.45}
+.rows>li{display:grid;grid-template-columns:56px minmax(0,1fr) 150px 116px auto;gap:6px 18px;align-items:center;padding:8px 16px}.rows>li+li{border-top:1px solid var(--line)}
+.rows img{width:56px;height:52px;object-fit:contain;background:var(--tile);border-radius:8px}.rows .off img{opacity:.45}
 .name b{display:block;line-height:1.3;overflow-wrap:anywhere}.name small{display:block}.tag{display:inline-block;margin:0 6px 0 0;padding:1px 8px;border-radius:99px;background:var(--pale);color:var(--deep);font-size:13px;font-weight:600}
 .money{position:relative}.money::before{content:"₹";position:absolute;left:12px;top:0;line-height:46px;color:var(--soft)}.money input{padding-left:28px!important}
 .switch{display:flex;align-items:center;gap:9px;margin:0;font-weight:500;min-height:46px;cursor:pointer}.switch input{appearance:none;flex:none;width:44px;height:26px;margin:0;border-radius:99px;background:#a9abbd;position:relative;transition:background .2s;cursor:pointer}.switch input::after{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;border-radius:50%;background:#fff;transition:transform .2s}.switch input:checked{background:var(--indigo)}.switch input:checked::after{transform:translateX(18px)}
 .none{padding:34px 20px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:12px;margin:0}
 
+.pages{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin-top:18px}.pages button{min-width:44px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:600}.pages button:hover:enabled{background:var(--pale)}.pages [aria-current]{background:linear-gradient(115deg,#5a64e0,#2c2f86)!important;border-color:transparent;color:#fff}.pages button:disabled{color:#8b8da3;cursor:default}
 .words>li{grid-template-columns:minmax(0,1fr) auto}.words.pics>li{grid-template-columns:64px minmax(0,1fr) auto}.words p{margin:3px 0 0;color:var(--soft)}.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.up{width:46px;height:46px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:20px}.up:disabled{opacity:.3}
 .asks{display:grid;gap:14px;list-style:none;padding:0;margin:0}.asks li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px}.asks header{display:flex;flex-wrap:wrap;gap:0 14px;justify-content:space-between}.asks header b{font-size:19px}.asks pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;margin:12px 0 16px;padding:12px 14px;background:var(--pale);border-radius:8px}.asks .old{opacity:.72}
 .pick{display:flex;gap:8px;margin-bottom:14px}.pick button{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:99px;background:#fff;font-weight:600}.pick [aria-pressed=true]{background:var(--glow);border-color:transparent;color:var(--deep)}
@@ -50,6 +51,7 @@ dialog form{min-height:100%;display:flex;flex-direction:column;padding:24px 26px
  #view{padding:20px 14px 170px}h1{font-size:34px}
  .rows>li{grid-template-columns:64px minmax(0,1fr) auto;padding:14px 12px;gap:10px 12px}.rows:not(.words)>li .btn{grid-column:3;grid-row:1}.rows .money{grid-column:1/3}.rows .switch{grid-column:3}.rows .switch span{display:none}
  .words>li,.words.pics>li{grid-template-columns:minmax(0,1fr)}.words.pics img{display:none}
+ .rows img{width:64px;height:64px}.pages{gap:4px}.pages button{padding:0 7px;min-width:37px}
  .bar{bottom:calc(78px + env(safe-area-inset-bottom));padding-left:16px}.bar p{margin-right:4px}.bar .btn{padding-inline:14px}
  .spec{grid-template-columns:1fr 1fr 46px}dialog form{padding:18px 16px 0}.feet{margin-inline:-16px;padding-inline:16px}
 }
