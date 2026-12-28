@@ -21,7 +21,7 @@
     <div id="ask">
       <input type="text" name="username" value="admin" autocomplete="username" hidden>
       <label for="password">Password</label>
-      <input id="password" type="password" autocomplete="current-password" required>
+      <div class="secret"><input id="password" type="password" autocomplete="current-password" required><button type="button" id="peek" aria-pressed="false">Show</button></div>
       <p class="bad" id="why" role="alert"></p>
       <button class="btn go">Sign in</button>
     </div>
@@ -35,7 +35,7 @@
       </ol>
     </div>
     <p id="broken" class="bad" hidden></p>
-    <a href="/">Go to the website</a>
+    <a class="btn back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg>Back to website</a>
   </form>
 </main>
 

@@ -28,10 +28,11 @@
     if (!why) $('password').focus();
   }
   $('login').onsubmit = async e => {
-    e.preventDefault(); $('why').textContent = '';
+    e.preventDefault(); $('why').textContent = ''; if ($('password').type === 'text') $('peek').click();
     try { await call('login', 'POST', { password: $('password').value }); $('password').value = ''; if (work) { $('door').hidden = true; $('app').hidden = false; bar(); } else await open(); }
     catch (x) { NEEDS[x.message] ? door(x.message) : ($('why').textContent = x.message, $('password').select()); }
   };
+  $('peek').onclick = () => { const on = $('password').type === 'password'; $('password').type = on ? 'text' : 'password'; $('peek').textContent = on ? 'Hide' : 'Show'; $('peek').setAttribute('aria-pressed', on); $('password').focus(); };
   $('leave').onclick = async () => { if (dirty() && !$('leave').dataset.sure) { $('leave').dataset.sure = 1; $('leave').lastChild.textContent = 'Leave unsaved?'; return; } saved = text(work); await call('admin/logout', 'POST').catch(() => {}); location.reload(); };
 
   async function open() {
@@ -191,7 +192,7 @@
         part('Social links', 'Leave one empty to hide its icon.', line('facebook', 'Facebook'), line('instagram', 'Instagram'), line('linkedin', 'LinkedIn'), line('youtube', 'YouTube', 'Your channel')),
         h('section', { className: 'panel wide' }, h('h2', {}, 'About the business'), ...field('About text', id => h('textarea', { id, rows: 6, maxLength: 2400, value: d.about.join('\n\n'), oninput: e => set('about', e.target.value.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean)) }), 'Leave an empty line to start a new paragraph'), h('div', { className: 'two' }, h('div', {}, ...line('gst', 'GST number', '', { maxLength: 20 })), h('div', {}, ...line('payment', 'Payment', 'Ways to pay', { maxLength: 120 })))));
       page.querySelectorAll('select').forEach(Pick);
-      return [head('Details', 'Your phone number, address, opening hours and links. A change here shows everywhere on the website.'), page];
+      return [head('Details', 'Your phone number, address, opening hours and links. Change anything, then press Save to website at the bottom.'), page];
     },
   };
 
