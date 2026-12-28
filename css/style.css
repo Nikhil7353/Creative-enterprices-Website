@@ -457,13 +457,16 @@ h1 .w>span{display:inline-block;animation:up .9s calc(var(--i)*70ms + .1s) cubic
 @media(max-width:379px){body:has(script[src*="/.netlify/scripts/hud"]) .dock a{font-size:0;gap:0}.dock svg{width:25px;height:25px}}
 @media(max-width:350px){.say .facts{font-size:13px;white-space:nowrap}.say .facts b{font-size:27px}}
 /* Light gradient theme. Yellow is only a product colour */
-.go,.ctl>button[aria-pressed=true],.qty :checked+span{background:var(--glow) 0 50%/190% 100% border-box;color:var(--deep);box-shadow:0 8px 20px -10px #1d1f5ea6,inset 0 1px 0 #fff;transition:background-position .45s,box-shadow .25s,transform .2s}
-.go:hover{background-position:100% 50%;box-shadow:0 14px 26px -12px #1d1f5ecc,inset 0 1px 0 #fff}
+.go,.ctl>button[aria-pressed=true],.qty :checked+span{background:var(--glow) 0 50%/190% 100% border-box;color:var(--deep);box-shadow:0 8px 20px -10px #1d1f5ea6;transition:background-position .45s,box-shadow .25s,transform .2s}
+.go:hover{background-position:100% 50%;box-shadow:0 14px 26px -12px #1d1f5ecc}
 .ctl>button[aria-pressed=true]{background-position:100% 50%}
 .rail button::after{background:linear-gradient(90deg,#f1f3ff,#a5aeff)}
 .reviews,.help{background:var(--glowband)}
-.go{background:linear-gradient(115deg,#5f68e8 0%,#4f58d8 45%,#6a4fd0 100%) 0 50%/160% 100% border-box;color:#fff;box-shadow:0 10px 22px -12px #3f46c4,inset 0 1px 0 #ffffff4d}
-.go:hover{background-position:100% 50%;color:#fff;box-shadow:0 16px 28px -12px #3f46c4,inset 0 1px 0 #ffffff4d}
-.hero .go,.making .go,.contact .go,.where .go{background:var(--glow) 0 50%/130% 100% border-box;color:var(--deep);box-shadow:0 10px 24px -10px #0d0e2ccc,inset 0 1px 0 #fff}
+.go{background:linear-gradient(115deg,#5f68e8 0%,#4f58d8 45%,#6a4fd0 100%) 0 50%/160% 100% border-box;color:#fff;box-shadow:0 10px 22px -12px #3f46c4}
+.go:hover{background-position:100% 50%;color:#fff;box-shadow:0 16px 28px -12px #3f46c4}
+.hero .go,.making .go,.contact .go,.where .go{background:var(--glow) 0 50%/130% 100% border-box;color:var(--deep);box-shadow:0 10px 24px -10px #0d0e2ccc}
 .hero .go:hover,.making .go:hover,.contact .go:hover,.where .go:hover{background-position:100% 50%}
 .enq.go b,.enq b{background:#fff;color:var(--deep)}
+.btn>svg{width:22px;height:22px;flex:none;fill:currentColor}
+@media(max-width:380px){.say .btn>svg{width:18px;height:18px}.say .acts .btn{gap:5px;padding-inline:5px;font-size:15px}}
+@media(max-width:350px){.say .acts{grid-template-columns:1.1fr 1fr}.say .acts .btn{font-size:14px}}
