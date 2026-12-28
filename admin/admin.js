@@ -8,7 +8,7 @@
     e.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false)); return e;
   };
   const copy = v => JSON.parse(JSON.stringify(v)), text = v => JSON.stringify(v);
-  let base, original = {}, work, saved, etag = '', asks = { list: [], total: 0 }, tab = 'products', find = '', kind = '', oldAsks = false, page = 1, askPage = 1;
+  let base, original = {}, work, saved, etag = '', asks = { list: [], total: 0 }, tab = location.hash.slice(1), find = '', kind = '', oldAsks = false, page = 1, askPage = 1;
 
   async function call(path, method = 'GET', body) {
     let r; try { r = await fetch(`/api/${path}`, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) }); } catch { throw new Error('No connection. Check the internet and try again.'); }
@@ -32,7 +32,7 @@
     try { await call('login', 'POST', { password: $('password').value }); $('password').value = ''; if (work) { $('door').hidden = true; $('app').hidden = false; bar(); } else await open(); }
     catch (x) { NEEDS[x.message] ? door(x.message) : ($('why').textContent = x.message, $('password').select()); }
   };
-  $('leave').onclick = async () => { if (dirty() && !$('leave').dataset.sure) { $('leave').dataset.sure = 1; $('leave').textContent = 'Leave without saving?'; return; } saved = text(work); await call('admin/logout', 'POST').catch(() => {}); location.reload(); };
+  $('leave').onclick = async () => { if (dirty() && !$('leave').dataset.sure) { $('leave').dataset.sure = 1; $('leave').lastChild.textContent = 'Leave unsaved?'; return; } saved = text(work); await call('admin/logout', 'POST').catch(() => {}); location.reload(); };
 
   async function open() {
     try { take(await call('admin/content')); }
@@ -61,9 +61,11 @@
   const bar = () => {
     const was = JSON.parse(saved), old = Object.fromEntries(was.products.map(p => [p.id, text(p)]));
     const n = work.products.filter(p => old[p.id] !== text(p)).length + was.products.filter(p => !work.products.some(x => x.id === p.id)).length + ['reviews', 'questions', 'notice'].filter(k => text(was[k]) !== text(work[k])).length;
+    delete $('leave').dataset.sure; $('leave').lastChild.textContent = 'Sign out';
     $('bar').hidden = !dirty(); $('count').textContent = `${n} ${n === 1 ? 'change' : 'changes'} not saved`;
   };
   async function save() {
+    if (work.notice.on && /\[(date|festival)\]/.test(work.notice.text)) throw new Error('Fill in the words in [ ] in your notice first.');
     $('save').disabled = true;
     try { const r = await call('admin/content', 'PUT', { changes: changesNow(), etag }); take(r); draw(); say(r.live ? 'Saved. The website is updated.' : 'Saved. The website will show it within 10 minutes.'); }
     finally { $('save').disabled = false; bar(); }
@@ -77,14 +79,17 @@
   // Pages
   const ICON = { products: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10', asks: 'M4 5h16v11H9l-5 4z', reviews: 'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7z', questions: 'M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.1M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z', notice: 'M4 10v4h3l8 5V5L7 10zM18.5 9a4 4 0 0 1 0 6' };
   const NAMES = { products: 'Products', asks: 'Enquiries', reviews: 'Reviews', questions: 'Questions', notice: 'Notice' };
+  if (!NAMES[tab]) tab = 'products';
+  const goTo = k => { tab = k; history.replaceState(null, '', `#${k}`); draw(); scrollTo(0, 0); $('view').focus({ preventScroll: true }); };
   function icon(d) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; }
   function tabs() {
     const fresh = asks.list.filter(a => !a.done).length;
-    $('tabs').replaceChildren(...Object.keys(NAMES).map(k => h('button', { type: 'button', 'aria-current': k === tab && 'page', onclick: () => { tab = k; draw(); scrollTo(0, 0); $('view').focus({ preventScroll: true }); } }, icon(ICON[k]), NAMES[k], k === 'asks' && fresh ? h('b', { 'aria-label': `${fresh} open` }, String(fresh)) : null)));
+    $('tabs').replaceChildren(...Object.keys(NAMES).map(k => h('button', { type: 'button', 'aria-current': k === tab && 'page', onclick: () => goTo(k) }, icon(ICON[k]), NAMES[k], k === 'asks' && fresh ? h('b', { 'aria-label': `${fresh} open` }, String(fresh)) : null)));
   }
   const head = (title, about, ...more) => h('div', { className: 'head' }, h('h1', {}, title), ...more, h('p', {}, about));
-  function draw() { tabs(); $('view').replaceChildren(...PAGES[tab]()); bar(); }
+  function draw() { document.title = `${NAMES[tab]} | Website admin`; tabs(); $('view').replaceChildren(...PAGES[tab]()); bar(); }
 
+  const empty = (i, title, about, more) => h('div', { className: 'none' }, h('i', {}, icon(ICON[i])), h('h2', {}, title), h('p', {}, about), more);
   const rangeName = k => base.RANGES.find(r => r[0] === k)?.[1] || k;
   const thumb = p => p.img ? `/media/${p.img}-c` : original[p.id] ? `/img/c/${p.id}.webp` : '/img/logo.webp';
   const toggle = (label, on, set) => h('label', { className: 'switch' }, h('input', { type: 'checkbox', checked: on, 'aria-label': label, onchange: e => set(e.target.checked) }), h('span', {}, label));
@@ -100,18 +105,20 @@
       nav: last > 1 ? h('nav', { className: 'pages', 'aria-label': 'Pages' }, b('Back', now - 1, 'Previous page', { disabled: now === 1 }), ...near.flatMap((i, k) => [k && i - near[k - 1] > 1 ? h('span', {}, '…') : null, b(String(i), i, `Page ${i}`, { 'aria-current': i === now && 'page' })]), b('Next', now + 1, 'Next page', { disabled: now === last })) : '' };
   }
 
+  const marked = r => { const i = r.mark ? r.text.indexOf(r.mark) : -1; return i < 0 ? [r.text] : [r.text.slice(0, i), h('mark', {}, r.mark), r.text.slice(i + r.mark.length)]; };
+
   const PAGES = {
     products() {
-      const list = h('ul', { className: 'rows' }), empty = h('p', { className: 'none' }, 'No product matches that.'), total = h('p', {}), foot = h('div', {});
+      const list = h('ul', { className: 'rows' }), nothing = h('p', { className: 'none' }, 'No product matches that. Try a shorter word, or choose All ranges.'), total = h('p', {}), foot = h('div', {});
       const fill = () => {
         const words = find.toLowerCase().split(/\s+/).filter(Boolean);
         const show = work.products.filter(p => (!kind || (kind === 'hidden' ? p.hidden : kind === 'ask' ? !p.price : p.range === kind)) && words.every(w => `${p.name} ${rangeName(p.range)} ${Object.values(p.spec).join(' ')}`.toLowerCase().includes(w)));
         const pg = pages(show, page, to => { page = to; fill(); }); page = pg.now; foot.replaceChildren(pg.nav);
         total.textContent = `Showing ${pg.text} products. Leave a price empty to show "Ask for price".`;
-        list.hidden = !show.length; empty.hidden = !!show.length;
+        list.hidden = !show.length; nothing.hidden = !!show.length;
         list.replaceChildren(...pg.part.map(p => {
           const row = h('li', { className: p.hidden ? 'off' : '' },
-            h('img', { src: thumb(p), alt: '', loading: 'lazy' }),
+            h('img', { src: thumb(p), alt: '', loading: 'lazy', className: p.photo ? 'full' : '' }),
             h('div', { className: 'name' }, h('b', {}, p.name), h('small', {}, rangeName(p.range)), !original[p.id] && h('span', { className: 'tag' }, 'Added by you'), p.first && h('span', { className: 'tag' }, 'Shown first')),
             h('div', { className: 'money' }, h('input', { inputMode: 'numeric', value: p.price ? p.price.toLocaleString('en-IN') : '', placeholder: 'Ask', 'aria-label': `Price of ${p.name}`,
               onchange: e => { const v = priceOf(e.target.value); if (Number.isNaN(v)) { say('Write the price as a whole number, such as 4500.'); e.target.value = p.price ? p.price.toLocaleString('en-IN') : ''; return; } p.price = v; e.target.value = v ? v.toLocaleString('en-IN') : ''; bar(); } })),
@@ -125,7 +132,7 @@
       const pick = h('select', { 'aria-label': 'Range', onchange: e => { kind = e.target.value; page = 1; fill(); } }, ...[['', 'All ranges'], ...base.RANGES, ['hidden', 'Hidden products'], ['ask', 'No price yet']].map(([v, n]) => h('option', { value: v, selected: v === kind }, n)));
       fill();
       const top = head('Products', '', h('button', { type: 'button', className: 'btn go', onclick: () => editProduct() }, 'Add a product')); top.lastChild.replaceWith(total);
-      return [top, h('div', { className: 'tools' }, search, pick), list, empty, foot];
+      return [top, h('div', { className: 'tools' }, search, pick), list, nothing, foot];
     },
 
     asks() {
@@ -133,35 +140,44 @@
       const pg = pages(show, askPage, to => { askPage = to; draw(); }); askPage = pg.now;
       const mark = async (a, done) => { try { await call(`admin/enquiries/${a.key}`, 'PATCH', { done }); a.done = done; draw(); } catch (e) { say(e.message); } };
       return [head('Enquiries', 'A copy is kept when a visitor opens their enquiry in WhatsApp or email. They may not have pressed send there, so check your WhatsApp too.'),
-        h('div', { className: 'pick' }, ...[[false, 'Open'], [true, 'Done']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(v === oldAsks), onclick: () => { oldAsks = v; askPage = 1; draw(); } }, `${n} (${asks.list.filter(a => !!a.done === v).length})`))),
+        h('div', { className: 'pick' }, ...[[false, 'New'], [true, 'Done']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(v === oldAsks), onclick: () => { oldAsks = v; askPage = 1; draw(); } }, `${n} (${asks.list.filter(a => !!a.done === v).length})`))),
         show.length ? h('ul', { className: 'asks' }, ...pg.part.map(a => {
           const digits = (a.phone || '').replace(/\D/g, ''), full = digits.length === 10 ? '91' + digits : digits;
           return h('li', { className: a.done ? 'old' : '' }, h('header', {}, h('b', {}, a.name || 'No name given'), h('small', {}, `${when(a.at)}, opened in ${a.way}`)), h('small', {}, [a.place, a.phone].filter(Boolean).join(', ') || 'No place or phone number given'), h('pre', {}, a.text),
             h('div', { className: 'acts' }, full.length > 9 && h('a', { className: 'btn go', href: `https://wa.me/${full}`, target: '_blank', rel: 'noopener' }, 'WhatsApp'), full.length > 9 && h('a', { className: 'btn line', href: `tel:+${full}` }, 'Call'),
-              h('button', { type: 'button', className: 'btn line', onclick: () => mark(a, !a.done) }, a.done ? 'Move back to open' : 'Mark as done'),
+              h('button', { type: 'button', className: 'btn line', onclick: () => mark(a, !a.done) }, a.done ? 'Move back to new' : 'Mark as done'),
               h('button', { type: 'button', className: 'quiet', onclick: e => sure(e.target, 'Delete', async () => { try { await call(`admin/enquiries/${a.key}`, 'DELETE'); asks.list = asks.list.filter(x => x !== a); asks.total--; draw(); } catch (x) { say(x.message); } }) }, 'Delete')));
-        })) : h('p', { className: 'none' }, oldAsks ? 'Nothing is marked as done yet.' : 'No open enquiries.'),
+        })) : oldAsks ? empty('asks', 'Nothing marked as done yet', 'When you have answered a customer, press Mark as done and the enquiry moves here.')
+          : empty('asks', asks.total ? 'You are up to date' : 'No enquiries yet', 'When a visitor fills in the enquiry form and opens WhatsApp or email, their message and phone number show here. To see how it works, send yourself a test.', h('a', { className: 'btn line', href: '/#contact', target: '_blank', rel: 'noopener' }, 'Open the enquiry form')),
         pg.nav || null,
         asks.total > asks.list.length && h('p', {}, `Showing the newest ${asks.list.length} of ${asks.total}. Delete old ones to see the rest.`)].filter(Boolean);
     },
 
-    reviews: () => [head('Reviews', 'Shown on the home page in this order. Add only what a real customer said.', h('button', { type: 'button', className: 'btn go', onclick: () => editReview() }, 'Add a review')),
-      ordered(work.reviews, r => [h('img', { src: r.img ? (r.img[0] === '/' ? r.img : `/${r.img}`) : `/img/c/${base.RANGES.find(x => x[0] === r.see)[2]}.webp`, alt: '' }), h('div', {}, h('b', {}, r.name), h('p', {}, r.text))], editReview, 'rows words pics')],
-    questions: () => [head('Questions', 'Common questions on the home page, in this order.', h('button', { type: 'button', className: 'btn go', onclick: () => editQuestion() }, 'Add a question')),
+    reviews: () => [head('Reviews', `${work.reviews.length} on the home page, in this order. The shaded words are highlighted on the website.`, h('button', { type: 'button', className: 'btn go', onclick: () => editReview() }, 'Add a review')),
+      ordered(work.reviews, r => [h('img', { src: r.img ? (r.img[0] === '/' ? r.img : `/${r.img}`) : `/img/c/${base.RANGES.find(x => x[0] === r.see)[2]}.webp`, alt: '', className: r.photo ? 'full' : '' }), h('div', {}, h('b', {}, r.name), h('span', { className: 'tag' }, rangeName(r.see)), h('p', {}, ...marked(r)))], editReview, 'rows words pics')],
+    questions: () => [head('Questions', `${work.questions.length} on the home page, in this order. The first one is open when the page loads.`, h('button', { type: 'button', className: 'btn go', onclick: () => editQuestion() }, 'Add a question')),
       ordered(work.questions, x => [h('div', {}, h('b', {}, x.q), h('p', {}, x.a))], editQuestion, 'rows words')],
 
     notice() {
-      const n = work.notice, sample = h('p', { className: 'sample' }), see = () => { sample.textContent = n.text || 'Your notice shows here'; bar(); };
-      const box = h('textarea', { id: 'ntext', rows: 2, maxLength: 160, value: n.text, placeholder: 'Example: We are closed from 8 to 12 November for Diwali.', oninput: e => { n.text = e.target.value; see(); } });
+      const n = work.notice, strip = h('p', { className: 'strip' }), left = h('small', {}), state = h('p', { className: 'state' }), was = JSON.parse(saved).notice;
+      const see = () => {
+        strip.textContent = n.text || 'Your notice shows here'; strip.classList.toggle('dim', !n.on || !n.text.trim()); left.textContent = `${n.text.length} of 160 letters`;
+        const live = was.on && was.text; state.textContent = live ? 'Showing on the website now' : 'Not showing on the website'; state.classList.toggle('on', !!live); bar();
+      };
+      const box = h('textarea', { id: 'ntext', rows: 3, maxLength: 160, value: n.text, placeholder: 'Write one short line', oninput: e => { n.text = e.target.value; see(); } });
+      const on = toggle('Show it on the website', n.on, v => { n.on = v; see(); });
+      const ready = ['We are closed on [date] for [festival].', 'We are open on Thursday this week, 9 am to 5:30 pm.', 'New products added. See them in Products.'].map(t => h('button', { type: 'button', onclick: () => { n.text = box.value = t; n.on = on.querySelector('input').checked = true; see(); box.focus(); const i = t.indexOf('['); if (i > -1) box.setSelectionRange(i, t.indexOf(']') + 1); } }, t));
       see();
-      return [head('Notice', 'One line above the menu on every page, for holidays or offers.'), h('div', { className: 'panel' }, h('label', { htmlFor: 'ntext' }, 'Notice text'), box, toggle('Show it on the website', n.on, on => { n.on = on; bar(); }), sample)];
+      return [head('Notice', 'One line above the menu on every page, for holidays or offers.'), h('div', { className: 'pair' },
+        h('div', { className: 'panel' }, state, h('label', { htmlFor: 'ntext' }, 'Notice text'), box, left, on, h('p', { className: 'lab' }, 'Start from a ready line'), h('div', { className: 'ready' }, ...ready)),
+        h('div', { className: 'panel' }, h('p', { className: 'lab' }, 'How it looks'), h('div', { className: 'mock', 'aria-hidden': 'true' }, strip, h('div', {}, h('img', { src: '/img/logo.webp', alt: '' }), h('b', {}, 'Creative Enterprises'), h('i'), h('i'), h('i')), h('p', {}, 'Trolleys, racks and carts, built in Pune')), h('p', { className: 'tip' }, 'Visitors see it after you turn it on and press Save to website.')))];
     },
   };
 
   // Lists with an order: move up, move down, edit
   const ordered = (list, body, edit, cls) => h('ul', { className: cls }, ...list.map((x, i) => {
     const move = d => () => { [list[i], list[i + d]] = [list[i + d], list[i]]; draw(); };
-    return h('li', {}, ...body(x), h('div', { className: 'acts' }, h('button', { type: 'button', className: 'up', 'aria-label': 'Move up', disabled: !i, onclick: move(-1) }, '↑'), h('button', { type: 'button', className: 'up', 'aria-label': 'Move down', disabled: i === list.length - 1, onclick: move(1) }, '↓'), h('button', { type: 'button', className: 'btn line', onclick: () => edit(x) }, 'Edit')));
+    return h('li', {}, h('span', { className: 'no' }, String(i + 1)), ...body(x), h('div', { className: 'acts' }, h('div', { className: 'move' }, h('button', { type: 'button', className: 'up', title: 'Move up', 'aria-label': 'Move up', disabled: !i, onclick: move(-1) }, '↑'), h('button', { type: 'button', className: 'up', title: 'Move down', 'aria-label': 'Move down', disabled: i === list.length - 1, onclick: move(1) }, '↓')), h('button', { type: 'button', className: 'btn line', onclick: () => edit(x) }, 'Edit')));
   }));
   // The first press asks, the second does it
   function sure(b, word, go) { if (b.dataset.sure) return go(); b.dataset.sure = 1; b.textContent = `${word} for good?`; setTimeout(() => { delete b.dataset.sure; b.textContent = word; }, 4000); }
