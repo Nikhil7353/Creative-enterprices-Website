@@ -449,3 +449,10 @@ h1 .w>span{display:inline-block;animation:up .9s calc(var(--i)*70ms + .1s) cubic
 @media(max-width:340px){.enq{padding-inline:9px}.brand{font-size:19px}}
 @media(min-width:801px){.head{grid-template-columns:auto minmax(0,1fr)}}
 @media(max-width:340px){.foot a{overflow-wrap:anywhere}}
+/* Netlify's free plan puts its badge over the bottom right corner. On phones, keep Call and WhatsApp clear of it */
+@media(max-width:800px){
+ body:has(script[src*="/.netlify/scripts/hud"]) .dock{grid-template-columns:1fr 1.45fr;padding-right:200px;background:var(--deep)}
+ body:has(script[src*="/.netlify/scripts/hud"]) .dock a{min-height:60px;gap:6px;font-size:15px}
+}
+@media(max-width:379px){body:has(script[src*="/.netlify/scripts/hud"]) .dock a{font-size:0;gap:0}.dock svg{width:25px;height:25px}}
+@media(max-width:350px){.say .facts{font-size:13px;white-space:nowrap}.say .facts b{font-size:27px}}
