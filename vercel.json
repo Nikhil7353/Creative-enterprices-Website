@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": null,
+  "outputDirectory": ".",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/about", "destination": "/#about", "permanent": true },
+    { "source": "/products", "destination": "/#products", "permanent": true },
+    { "source": "/category", "destination": "/#products", "permanent": true },
+    { "source": "/contact", "destination": "/#contact", "permanent": true },
+    { "source": "/assets/pdf/creative-enterprises-1-catlog.pdf", "destination": "/assets/pdf/Creative-Enterprises-1-catlog.pdf", "permanent": true }
+  ]
+}

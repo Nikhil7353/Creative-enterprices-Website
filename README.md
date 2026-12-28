@@ -48,7 +48,9 @@ You need an internet connection for the fonts, the map and the videos.
 | `img/p/` | Product photos |
 | `assets/pdf/` | Brochure |
 | `tools/build.js` | Writes the product pages and `sitemap.xml` |
-| `_redirects` | Sends old page addresses to the new ones (Netlify format) |
+| `vercel.json` | Vercel settings, and the old page addresses sent to the new ones |
+| `.vercelignore` | Files that Vercel leaves out of the live site |
+| `_redirects` | The same old addresses for Netlify |
 
 ## Change a product or a price
 
@@ -66,11 +68,13 @@ Run the same command after changing the header, the footer or the size maker sec
 
 ## Put it online
 
-The site is made of plain files, so it has no build command.
+The site is made of plain files. It has no build command, no database and no environment variables.
+
+**Vercel:** sign in with GitHub, choose **Add New**, then **Project**, and import this repository. The settings come from `vercel.json`, so leave everything as it is and press **Deploy**. Every push to `main` then updates the live site.
 
 **Netlify:** add a new project from this repository, leave the build command empty, and set the publish directory to `.` (a single dot).
 
-**Render:** create a Static Site from this repository, leave the build command empty, and set the publish directory to `.`. Render does not read the `_redirects` file, so add those redirects in the Render dashboard.
+**Render:** create a Static Site from this repository, leave the build command empty, and set the publish directory to `.`. Render does not read `_redirects` or `vercel.json`, so add those redirects in the Render dashboard.
 
 The page addresses, `sitemap.xml` and `robots.txt` use `https://creativenterprisesindia.in`. If the domain changes, update it in `tools/build.js`, `index.html` and `robots.txt`, then run `node tools/build.js`.
 
