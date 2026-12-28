@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<title>Website admin | Creative Enterprises</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2c2f86">
+<link rel="icon" href="/img/logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/admin/admin.css">
+</head>
+<body>
+<main id="door" class="door" hidden>
+  <form id="login">
+    <img src="/img/logo.webp" alt="" width="84" height="64">
+    <h1>Website admin</h1>
+    <div id="ask">
+      <input type="text" name="username" value="admin" autocomplete="username" hidden>
+      <label for="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password" required>
+      <p class="bad" id="why" role="alert"></p>
+      <button class="btn go">Sign in</button>
+    </div>
+    <div id="setup" hidden>
+      <p><b>One step is left: choose your password.</b></p>
+      <ol>
+        <li>Open this project in Netlify, then <b>Project configuration</b> and <b>Environment variables</b>.</li>
+        <li>Add a variable named <code>ADMIN_PASSWORD</code>. Its value is your new password, at least 10 characters.</li>
+        <li>Open <b>Deploys</b>, choose <b>Trigger deploy</b>, then <b>Deploy project</b>.</li>
+        <li>Reload this page and sign in.</li>
+      </ol>
+    </div>
+    <p id="broken" class="bad" hidden></p>
+    <a href="/">Go to the website</a>
+  </form>
+</main>
+
+<div id="app" class="app" hidden>
+  <aside>
+    <a class="brand" href="/" target="_blank" rel="noopener"><img src="/img/logo.webp" alt="" width="50" height="38"><span>Creative Enterprises</span></a>
+    <nav id="tabs" aria-label="Admin"></nav>
+    <p class="out"><a href="/" target="_blank" rel="noopener">Open the website</a><button type="button" id="leave">Sign out</button></p>
+  </aside>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<div id="bar" class="bar" hidden><p id="count"></p><button type="button" class="btn line" id="undo">Undo</button><button type="button" class="btn go" id="save">Save to website</button></div>
+<p id="toast" class="toast" role="status"></p>
+<dialog id="edit"></dialog>
+<datalist id="keys"></datalist>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

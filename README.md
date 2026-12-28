@@ -30,6 +30,22 @@ There is nothing to install.
 
 You need an internet connection for the fonts, the map and the videos.
 
+## Admin page
+
+The admin page is at `/admin` on the Netlify website. It changes products, prices, photos, reviews, questions and the notice line, and lists the enquiries that visitors opened in WhatsApp or email. A change shows on the website without a new deploy.
+
+**Set the password once:**
+
+1. In Netlify, open the project, then **Project configuration** and **Environment variables**.
+2. Add `ADMIN_PASSWORD` with a password of at least 10 characters. Never write it in this repository, which is public.
+3. Open **Deploys**, choose **Trigger deploy**, then **Deploy project**.
+
+Changing the password the same way signs everyone out.
+
+**How it works:** changes, photos and enquiries are kept in Netlify Blobs. `netlify/functions/site.mjs` lays the changes over `js/data.js` and answers for `/js/data.js`, `/product/*`, `/sitemap.xml` and `/media/*`. On any other host, or when you open `index.html` from a folder, the site shows the content of `js/data.js` and there is no admin page.
+
+To run it on your computer, put `ADMIN_PASSWORD=...` in a file named `.env` (git ignores it), then run `npm install` and `npx netlify-cli dev`.
+
 ## Folders
 
 | Path | What it holds |
@@ -48,12 +64,18 @@ You need an internet connection for the fonts, the map and the videos.
 | `img/p/` | Product photos |
 | `img/c/` | The same photos trimmed for the product cards |
 | `assets/pdf/` | Brochure |
+| `admin/` | The admin page |
+| `netlify/` | The server side of the admin page: sign-in, saving, photos and enquiries |
+| `netlify.toml` | Netlify settings |
+| `tools/page.js` | The template of a product page |
 | `tools/build.js` | Writes the product pages and `sitemap.xml` |
 | `vercel.json` | Vercel settings, and the old page addresses sent to the new ones |
 | `.vercelignore` | Files that Vercel leaves out of the live site |
 | `_redirects` | The same old addresses for Netlify |
 
-## Change a product or a price
+## Change the starting content
+
+Use the admin page for everyday changes. A product that was changed there keeps the admin's version, whatever this file says.
 
 1. Open `js/data.js` and find the line for the product.
 2. Edit it. Write a price as a plain number, such as `price: 4500`. Use `price: null` to show "Ask for price".
@@ -63,15 +85,15 @@ You need an internet connection for the fonts, the map and the videos.
    ```
 4. Commit and push all the changed files.
 
-To add a product, copy a line in `js/data.js`, give it a new `id`, and save its photo as `img/p/<id>.webp` and a copy for the card as `img/c/<id>.webp`. Then update the "46 products" text in `index.html` if the total changes.
+To add a product, copy a line in `js/data.js`, give it a new `id`, and save its photo as `img/p/<id>.webp` and a copy for the card as `img/c/<id>.webp`.
 
 Run the same command after changing the header, the footer or the size maker section in `index.html`, because the product pages copy them.
 
 ## Put it online
 
-The site is made of plain files. It has no build command, no database and no environment variables.
+The site is made of plain files and has no build command. The admin page needs Netlify and the `ADMIN_PASSWORD` variable.
 
-**Vercel:** sign in with GitHub, choose **Add New**, then **Project**, and import this repository. The settings come from `vercel.json`, so leave everything as it is and press **Deploy**. Every push to `main` then updates the live site.
+**Vercel** (the website only, without the admin page): sign in with GitHub, choose **Add New**, then **Project**, and import this repository. The settings come from `vercel.json`, so leave everything as it is and press **Deploy**. Every push to `main` then updates the live site.
 
 **Netlify:** add a new project from this repository, leave the build command empty, and set the publish directory to `.` (a single dot).
 

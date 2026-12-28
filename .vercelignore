@@ -2,3 +2,8 @@ README.md
 docs
 tools
 _redirects
+admin
+netlify
+netlify.toml
+package.json
+package-lock.json

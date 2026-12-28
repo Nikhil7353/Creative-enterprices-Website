@@ -481,3 +481,8 @@ h1 .w>span{display:inline-block;animation:up .9s calc(var(--i)*70ms + .1s) cubic
 .none{grid-column:1/-1;padding:28px 24px;background:var(--tile);border-radius:8px}.none p{margin:0 0 16px;font-size:18px}.none .acts{margin:0}
 #need{field-sizing:content;max-height:150px}
 .chosen fieldset{display:none}.plus{margin:10px 0 0}.plus a{color:#fff;font-weight:600;display:inline-block;padding:8px 0;text-underline-offset:4px}
+
+/* Notice line from the admin page, and the phone field */
+.notice{margin:0;max-width:none;padding:9px max(var(--x),calc((100vw - 1400px)/2));background:var(--deep);color:#fff;font-weight:600;text-align:center;overflow-wrap:anywhere}
+@media(min-width:700px){.pair{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:699px){.pair p:nth-child(1){grid-column:1/-1}}

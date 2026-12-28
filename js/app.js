@@ -6,6 +6,12 @@
   const CLIENTS = ['Godrej', 'Bharat Forge', 'Client logo', 'Blumuno', 'Adler Pelzer Group', 'Wissen Baum', 'Dali & Samir Engineering', 'Gensol', 'Jyoti', 'Avtech', 'Prommada'];
   $('logos').innerHTML = CLIENTS.map((n, i) => `<img src="img/client${i + 1}.webp" alt="${n.replace('&', '&amp;')}">`).join('');
 
+  // Reviews and questions
+  const MORE = { platform: 'platform trolleys', handling: 'material handling trolleys', mesh: 'cage trolleys', cylinder: 'gas cylinder trolleys', tool: 'tool trolleys', shoe: 'shoe racks', more: 'other products' };
+  $('rlist').innerHTML = REVIEWS.map(r => `<li><figure${r.photo ? ' class="photo"' : ''}><div class="pic"><img src="${r.img || pic(RANGES.find(x => x[0] === r.see)[2])}" alt=""></div><div class="say-it"><blockquote>${r.mark ? r.text.replace(r.mark, () => `<mark>${r.mark}</mark>`) : r.text}</blockquote><figcaption>${r.name}</figcaption><a href="#products" data-see="${r.see}">See our ${MORE[r.see]}</a></div></figure></li>`).join('');
+  document.querySelector('.ask>div').innerHTML = QUESTIONS.map((x, i) => `<details name="faq"${i ? '' : ' open'}><summary>${x.q}</summary><p>${x.a}</p></details>`).join('');
+  $('seeall').textContent = `See all ${PRODUCTS.length} products`;
+
   // Catalogue
   let range = '', all = false;
   $('ranges').innerHTML = RANGES.map(([k, n, img]) => `<button data-range="${k}" aria-pressed="false"><img src="${pic(img)}" alt="">${n}<small>${PRODUCTS.filter(p => p.range === k).length} products</small></button>`).join('');
@@ -55,7 +61,7 @@
 
   // Enquiry
   let fresh = '';
-  const fields = ['name', 'place', 'need'];
+  const fields = ['name', 'place', 'phone', 'need'];
   const picks = [...RANGES.map(([, n, img]) => [n, img]), ['Custom size', 'double-handle-platform-trolley']];
   $('picks').innerHTML = picks.map(([n, img]) => `<label><input type="checkbox" name="pick" value="${n}"><img src="${pic(img)}" alt="" loading="lazy"><span>${n}</span></label>`).join('');
   const checked = name => [...document.querySelectorAll(`#form [name=${name}]:checked`)].map(i => i.value);
@@ -69,7 +75,7 @@
     const v = Object.fromEntries(fields.map(f => [f, $(f).value.trim()]));
     const kinds = checked('pick'), qty = checked('qty')[0];
     if (!items.length && !kinds.length && !qty && !fields.some(f => v[f])) return '';
-    return ['Hello Creative Enterprises, I would like a quote.', items.join('\n'), [kinds.length && `Looking for: ${kinds.join(', ')}`, qty && `Quantity: ${qty}`].filter(Boolean).join('\n'), v.need, [v.name, v.place].filter(Boolean).join(', ')].filter(Boolean).join('\n\n');
+    return ['Hello Creative Enterprises, I would like a quote.', items.join('\n'), [kinds.length && `Looking for: ${kinds.join(', ')}`, qty && `Quantity: ${qty}`].filter(Boolean).join('\n'), v.need, [v.name, v.place, v.phone].filter(Boolean).join(', ')].filter(Boolean).join('\n\n');
   }
   function links() {
     const m = message() || 'Hello Creative Enterprises, I would like a quote.';
@@ -96,7 +102,7 @@
   let typing = 0;
   $('form').oninput = e => {
     links();
-    if (calm || !e.target.matches('#name,#place,#need')) return;
+    if (calm || !e.target.matches('#name,#place,#phone,#need')) return;
     const chat = document.querySelector('.chat'); chat.classList.add('typing');
     clearTimeout(typing); typing = setTimeout(() => chat.classList.remove('typing'), 900);
   };
@@ -105,6 +111,14 @@
   let next = mins < 540 ? 0 : 1; if ((day + next) % 7 === 4) next++;
   $('hours').textContent = day !== 4 && mins >= 540 && mins < 1050 ? 'Open now, until 5:30 pm'
     : `Opens ${next === 0 ? 'today' : next === 1 ? 'tomorrow' : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][(day + next) % 7]} at 9 am`;
+  // With the admin page running, a copy of the enquiry is kept when it is opened in WhatsApp or email
+  let kept = '';
+  if (LIVE) {
+    $('note').textContent = 'WhatsApp or your email app opens with the message ready. We keep a copy of your enquiry so that we can reply.';
+    const keep = way => { const text = message(); if (!text || text === kept) return; kept = text;
+      navigator.sendBeacon('/api/enquiry', JSON.stringify({ way, text, name: $('name').value, place: $('place').value, phone: $('phone').value })); };
+    $('sendwa').addEventListener('click', () => keep('WhatsApp')); $('sendmail').addEventListener('click', () => keep('Email'));
+  }
   $('form').onsubmit = e => { e.preventDefault(); $('sendwa').click(); };
   $('askcustom').onclick = () => { Shop.addBuild($('make').dataset.kind, $('make').dataset.text); fill(); drawBasket(); };
 

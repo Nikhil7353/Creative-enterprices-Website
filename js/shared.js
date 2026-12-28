@@ -16,7 +16,8 @@ const Shop = (() => {
   const S = {
     byId, store, basket, calm, PHONE, listeners: [],
     draft: live ? store.get('ce-draft', {}) : {},
-    pic: id => `${root}img/p/${id}.webp`, thumb: id => `${root}img/c/${id}.webp`,
+    // Photos added on the admin page live at /media/
+    pic: id => byId[id]?.img ? `/media/${byId[id].img}-p` : `${root}img/p/${id}.webp`, thumb: id => byId[id]?.img ? `/media/${byId[id].img}-c` : `${root}img/c/${id}.webp`,
     page: id => `${root}product/${id}.html`,
     home: hash => `${root}index.html#${hash}`,
     price: p => p.price ? `<span class="price">₹${p.price.toLocaleString('en-IN')}</span>` : '<span class="price askp">Ask for price</span>',
@@ -46,6 +47,8 @@ const Shop = (() => {
     },
   };
   if (!live) return S;
+
+  if (NOTICE) { const n = document.createElement('p'); n.className = 'notice'; n.textContent = NOTICE; document.querySelector('header').before(n); }
 
   $('menu').onclick = () => $('menu').setAttribute('aria-expanded', $('nav').classList.toggle('open'));
   document.querySelectorAll('[data-wa]').forEach(a => { a.href = S.wa('Hello Creative Enterprises, I have an enquiry.'); a.target = '_blank'; a.rel = 'noopener'; });

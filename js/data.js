@@ -1,4 +1,5 @@
-// Product catalogue. To change a price or a spec, edit the line for that product.
+// The starting content of the site. Changes made on the admin page (/admin) are kept separately and laid over this file.
+// Without the admin page, change a price or a spec by editing the line for that product.
 // price: null shows "Ask for price". Photos are img/p/<id>.webp, with a trimmed copy for cards in img/c/<id>.webp.
 // photo: true marks a real photo (not a cut-out on white), so it fills its card
 const RANGES = [
@@ -58,3 +59,21 @@ const PRODUCTS = [
   { id: 'material-handling-pallet', photo: true, range: 'more', name: 'Material handling pallet', price: 10000, text: 'Heavy-duty steel pallet for warehouses.', spec: { 'Load capacity': '2 ton', Material: 'Mild steel', Model: 'CE-WMTM004', Colour: 'Blue' } },
   { id: 'heavy-material-storage-pallet', range: 'more', name: 'Heavy material storage pallet', price: 10000, text: 'Holds high loads with complete stability.', spec: { 'Load capacity': '1500 kg', Size: 'Customised' } },
 ];
+
+// mark: the words the marker pen draws over. see: the range the link opens
+const REVIEWS = [
+  { name: 'Anushka', text: 'Amazing experience! The foldable platform trolley is lightweight yet very sturdy. Truly a reliable supplier in Pune with quick response and smooth delivery.', mark: 'lightweight yet very sturdy', see: 'platform', img: 'img/r/1.webp', photo: true },
+  { name: 'Patil Jaya', text: 'Very impressed with the industrial cage trolley quality. Strong, durable, and perfect for warehouse work. One of the best dealers in Pune.', mark: 'Strong, durable, and perfect for warehouse work', see: 'mesh', img: 'img/r/2.webp' },
+  { name: 'Abhijeet', text: 'Top-class quality! The tool trolley is well-designed and heavy-duty. Highly recommended for workshops. Super-fast delivery and great customer support.', mark: 'well-designed and heavy-duty', see: 'tool', img: 'img/r/3.webp' },
+  { name: 'Prasad N. Sambarekar', text: 'The stainless steel trolley is premium quality, rust-free, and durable. Definitely one of the most reliable manufacturers in Pune.', mark: 'premium quality, rust-free, and durable', see: 'platform', img: 'img/r/4.webp', photo: true },
+  { name: 'Akash', text: 'Great product quality! The wall-mounted shoe rack fits perfectly in my home. Truly the best Shoe Rack Manufacturer in Pune — excellent support.', mark: 'fits perfectly in my home', see: 'shoe', img: 'img/r/5.webp' },
+];
+const QUESTIONS = [
+  { q: 'Do you deliver across Pune and Pimpri Chinchwad?', a: 'Yes. We deliver to Chikhali, Bhosari, Moshi, Talawade, Nigdi, Chinchwad, Pimpri, Chakan, Talegaon, Wakad and Hinjewadi, and across Maharashtra.' },
+  { q: 'Can you make a customised trolley?', a: 'Yes. We manufacture to your size, load capacity and design. Send us the requirement and we will quote for it.' },
+  { q: 'Which platform trolleys do you make?', a: 'Foldable, fixed handle, double handle, flat top and heavy duty platform trolleys, for factories, warehouses and workshops.' },
+  { q: 'Can I buy a shoe rack for my home directly from you?', a: 'Yes. We sell metal and wall mounted shoe racks direct to homes, offices and shops across PCMC and Maharashtra.' },
+  { q: 'Do you supply cylinder trolleys to hospitals?', a: 'Yes. We make oxygen, single and double gas cylinder trolleys for hospitals, clinics and industrial customers.' },
+];
+const NOTICE = ''; // one line above the header on every page
+const LIVE = false; // true when the admin page's server sends this file

@@ -15,7 +15,7 @@
   const names = [...$('rwho').children]; let at = 0, met = false;
   const show = i => list.scrollTo({ left: slides[i].offsetLeft - slides[0].offsetLeft, behavior: calm ? 'auto' : 'smooth' });
   const slide = () => {
-    const step = slides[1].offsetLeft - slides[0].offsetLeft, pos = list.scrollLeft / step; at = Math.max(0, Math.min(slides.length - 1, Math.round(pos)));
+    const step = slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : list.clientWidth, pos = list.scrollLeft / step; at = Math.max(0, Math.min(slides.length - 1, Math.round(pos)));
     names.forEach((n, i) => n.setAttribute('aria-current', i === at)); $('rprev').disabled = at === 0; $('rnext').disabled = at === slides.length - 1;
     slides.forEach((s, i) => { s.classList.toggle('on', met && i === at); if (calm) return; const o = Math.max(-1, Math.min(1, i - pos)); s.style.setProperty('--o', o.toFixed(3)); s.style.setProperty('--a', Math.abs(o).toFixed(3)); });
   };
