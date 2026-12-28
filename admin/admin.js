@@ -4,11 +4,11 @@
   const $ = id => document.getElementById(id);
   const h = (tag, props = {}, ...kids) => {
     const e = document.createElement(tag);
-    for (const [k, v] of Object.entries(props)) if (k.startsWith('on') || (k in e && k !== 'list')) e[k] = v; else if (v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v);
+    for (const [k, v] of Object.entries(props)) if (k.startsWith('on') || k in e) e[k] = v; else if (v !== undefined && v !== false) e.setAttribute(k, v === true ? '' : v);
     e.append(...kids.flat().filter(x => x !== null && x !== undefined && x !== false)); return e;
   };
   const copy = v => JSON.parse(JSON.stringify(v)), text = v => JSON.stringify(v);
-  let base, original = {}, work, saved, etag = '', asks = { list: [], total: 0 }, tab = location.hash.slice(1), find = '', kind = '', oldAsks = false, page = 1, askPage = 1;
+  let base, original = {}, work, saved, etag = '', asks = { list: [], total: 0 }, tab = location.hash.slice(1), find = '', kind = '', oldAsks = false, page = 1, askPage = 1, keys = [];
 
   async function call(path, method = 'GET', body) {
     let r; try { r = await fetch(`/api/${path}`, { method, headers: body ? { 'Content-Type': 'application/json' } : {}, body: body && JSON.stringify(body) }); } catch { throw new Error('No connection. Check the internet and try again.'); }
@@ -45,22 +45,22 @@
     const ch = changes.products || {};
     work = {
       products: [...Object.keys(ch).filter(id => !original[id]).map(id => ({ id, ...ch[id] })), ...base.PRODUCTS.map(p => copy(ch[p.id] ? { id: p.id, ...ch[p.id] } : p))],
-      reviews: copy(changes.reviews || base.REVIEWS), questions: copy(changes.questions || base.QUESTIONS), notice: copy(changes.notice || { on: false, text: '' }),
+      reviews: copy(changes.reviews || base.REVIEWS), questions: copy(changes.questions || base.QUESTIONS), notice: copy(changes.notice || { on: false, text: '' }), info: copy({ ...base.INFO, ...changes.info }),
     };
     etag = tag; saved = text(work);
-    $('keys').replaceChildren(...[...new Set(base.PRODUCTS.flatMap(p => Object.keys(p.spec)))].sort().map(k => h('option', { value: k })));
+    keys = [...new Set(base.PRODUCTS.flatMap(p => Object.keys(p.spec)))].sort();
   }
 
   // Saving: only what differs from the starting content is sent
   const alike = (a, b) => { const flat = p => text([p.name, p.range, p.price ?? null, p.text, Object.entries(p.spec), !!p.photo, p.img || '', !!p.hidden, !!p.first]); return flat(a) === flat(b); };
   const changesNow = () => ({
     products: Object.fromEntries(work.products.filter(p => !original[p.id] || !alike(p, original[p.id])).map(({ id, ...p }) => [id, p])),
-    ...(text(work.reviews) !== text(base.REVIEWS) && { reviews: work.reviews }), ...(text(work.questions) !== text(base.QUESTIONS) && { questions: work.questions }), notice: work.notice,
+    ...(text(work.reviews) !== text(base.REVIEWS) && { reviews: work.reviews }), ...(text(work.questions) !== text(base.QUESTIONS) && { questions: work.questions }), ...(text(work.info) !== text(base.INFO) && { info: work.info }), notice: work.notice,
   });
   const dirty = () => text(work) !== saved;
   const bar = () => {
     const was = JSON.parse(saved), old = Object.fromEntries(was.products.map(p => [p.id, text(p)]));
-    const n = work.products.filter(p => old[p.id] !== text(p)).length + was.products.filter(p => !work.products.some(x => x.id === p.id)).length + ['reviews', 'questions', 'notice'].filter(k => text(was[k]) !== text(work[k])).length;
+    const n = work.products.filter(p => old[p.id] !== text(p)).length + was.products.filter(p => !work.products.some(x => x.id === p.id)).length + ['reviews', 'questions', 'notice', 'info'].filter(k => text(was[k]) !== text(work[k])).length;
     delete $('leave').dataset.sure; $('leave').lastChild.textContent = 'Sign out';
     $('bar').hidden = !dirty(); $('count').textContent = `${n} ${n === 1 ? 'change' : 'changes'} not saved`;
   };
@@ -77,8 +77,8 @@
   async function tryWith(change, why) { const before = { ...work, products: [...work.products], reviews: [...work.reviews], questions: [...work.questions] }; change(); try { await save(); $('edit').close(); } catch (e) { work = before; why.textContent = e.message; bar(); } }
 
   // Pages
-  const ICON = { products: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10', asks: 'M4 5h16v11H9l-5 4z', reviews: 'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7z', questions: 'M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.1M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z', notice: 'M4 10v4h3l8 5V5L7 10zM18.5 9a4 4 0 0 1 0 6' };
-  const NAMES = { products: 'Products', asks: 'Enquiries', reviews: 'Reviews', questions: 'Questions', notice: 'Notice' };
+  const ICON = { products: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10', asks: 'M4 5h16v11H9l-5 4z', reviews: 'M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 17l-5.6 3 1.3-6.2L3 9.5l6.3-.7z', questions: 'M9 9a3 3 0 1 1 4.5 2.6c-1 .6-1.5 1.2-1.5 2.4M12 17.5v.1M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z', notice: 'M4 10v4h3l8 5V5L7 10zM18.5 9a4 4 0 0 1 0 6', info: 'M4 21V6l8-3 8 3v15M9 21v-4h6v4M8.500 9h1M14.500 9h1M8.500 13h1M14.500 13h1M2.500 21h19' };
+  const NAMES = { products: 'Products', asks: 'Enquiries', reviews: 'Reviews', questions: 'Questions', notice: 'Notice', info: 'Details' };
   if (!NAMES[tab]) tab = 'products';
   const goTo = k => { tab = k; history.replaceState(null, '', `#${k}`); draw(); scrollTo(0, 0); $('view').focus({ preventScroll: true }); };
   function icon(d) { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; }
@@ -129,7 +129,8 @@
         }));
       };
       const search = h('input', { type: 'search', placeholder: 'Search products', 'aria-label': 'Search products', value: find, oninput: e => { find = e.target.value; page = 1; fill(); } });
-      const pick = h('select', { 'aria-label': 'Range', onchange: e => { kind = e.target.value; page = 1; fill(); } }, ...[['', 'All ranges'], ...base.RANGES, ['hidden', 'Hidden products'], ['ask', 'No price yet']].map(([v, n]) => h('option', { value: v, selected: v === kind }, n)));
+      const count = v => work.products.filter(p => !v || (v === 'hidden' ? p.hidden : v === 'ask' ? !p.price : p.range === v)).length;
+      const pick = Pick(h('select', { 'aria-label': 'Range', onchange: e => { kind = e.target.value; page = 1; fill(); } }, ...[['', 'All ranges'], ...base.RANGES, ['hidden', 'Hidden products'], ['ask', 'No price yet']].map(([v, n]) => h('option', { value: v, selected: v === kind, 'data-note': String(count(v)) }, n))));
       fill();
       const top = head('Products', '', h('button', { type: 'button', className: 'btn go', onclick: () => editProduct() }, 'Add a product')); top.lastChild.replaceWith(total);
       return [top, h('div', { className: 'tools' }, search, pick), list, nothing, foot];
@@ -140,7 +141,7 @@
       const pg = pages(show, askPage, to => { askPage = to; draw(); }); askPage = pg.now;
       const mark = async (a, done) => { try { await call(`admin/enquiries/${a.key}`, 'PATCH', { done }); a.done = done; draw(); } catch (e) { say(e.message); } };
       return [head('Enquiries', 'A copy is kept when a visitor opens their enquiry in WhatsApp or email. They may not have pressed send there, so check your WhatsApp too.'),
-        h('div', { className: 'pick' }, ...[[false, 'New'], [true, 'Done']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(v === oldAsks), onclick: () => { oldAsks = v; askPage = 1; draw(); } }, `${n} (${asks.list.filter(a => !!a.done === v).length})`))),
+        h('div', { className: 'views' }, ...[[false, 'New'], [true, 'Done']].map(([v, n]) => h('button', { type: 'button', 'aria-pressed': String(v === oldAsks), onclick: () => { oldAsks = v; askPage = 1; draw(); } }, `${n} (${asks.list.filter(a => !!a.done === v).length})`))),
         show.length ? h('ul', { className: 'asks' }, ...pg.part.map(a => {
           const digits = (a.phone || '').replace(/\D/g, ''), full = digits.length === 10 ? '91' + digits : digits;
           return h('li', { className: a.done ? 'old' : '' }, h('header', {}, h('b', {}, a.name || 'No name given'), h('small', {}, `${when(a.at)}, opened in ${a.way}`)), h('small', {}, [a.place, a.phone].filter(Boolean).join(', ') || 'No place or phone number given'), h('pre', {}, a.text),
@@ -172,6 +173,26 @@
         h('div', { className: 'panel' }, state, h('label', { htmlFor: 'ntext' }, 'Notice text'), box, left, on, h('p', { className: 'lab' }, 'Start from a ready line'), h('div', { className: 'ready' }, ...ready)),
         h('div', { className: 'panel' }, h('p', { className: 'lab' }, 'How it looks'), h('div', { className: 'mock', 'aria-hidden': 'true' }, strip, h('div', {}, h('img', { src: '/img/logo.webp', alt: '' }), h('b', {}, 'Creative Enterprises'), h('i'), h('i'), h('i')), h('p', {}, 'Trolleys, racks and carts, built in Pune')), h('p', { className: 'tip' }, 'Visitors see it after you turn it on and press Save to website.')))];
     },
+
+    info() {
+      const d = work.info, set = (k, v) => { d[k] = v; bar(); };
+      const line = (k, label, hint, more = {}) => field(label, id => h('input', { id, value: d[k], maxLength: 300, oninput: e => set(k, e.target.value), ...more }), hint);
+      const shown = n => /^91\d{10}$/.test(n) ? `+91 ${n.slice(2, 7)} ${n.slice(7)}` : n && /^\d+$/.test(n) ? `+${n}` : n;
+      const tel = (k, label, hint, holder = '') => line(k, label, hint, { type: 'tel', value: shown(d[k]), placeholder: holder });
+      const times = [...Array(48).keys()].map(i => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`), say12 = t => `${+t.slice(0, 2) % 12 || 12}:${t.slice(3)} ${t < '12' ? 'am' : 'pm'}`;
+      const clock = (k, label) => h('div', {}, ...field(label, id => h('select', { id, onchange: e => set(k, e.target.value) }, ...[...new Set([...times, d[k]])].sort().map(t => h('option', { value: t, selected: t === d[k] }, say12(t))))));
+      const days = h('div', { className: 'days', role: 'group', 'aria-label': 'Closed on' }, ...['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((n, i) => h('button', { type: 'button', 'aria-pressed': String(d.closed.includes(i)), onclick: e => { const on = !d.closed.includes(i); set('closed', on ? [...d.closed, i].sort() : d.closed.filter(x => x !== i)); e.target.setAttribute('aria-pressed', on); } }, n)));
+      const look = h('a', { target: '_blank', rel: 'noopener', href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(d.map)}` }, 'See this place on Google Maps');
+      const part = (title, about, ...body) => h('section', { className: 'panel' }, h('h2', {}, title), about && h('small', {}, about), ...body.flat());
+      const page = h('div', { className: 'info' },
+        part('Contact', 'Used by every Call, WhatsApp and email button.', tel('phone', 'Phone number'), tel('phone2', 'Second phone number', 'Optional'), tel('whatsapp', 'WhatsApp number', 'Only if it is different', 'Same as the phone number'), line('email', 'Email', '', { type: 'email', maxLength: 100 })),
+        part('Contact person', 'Optional. Shown beside the address. Leave it empty to hide it.', line('person', 'Name', '', { maxLength: 60 }), line('role', 'Role', 'Such as Owner or Sales', { maxLength: 60 }), h('h2', {}, 'Opening hours'), h('div', { className: 'two' }, clock('open', 'Opens'), clock('close', 'Closes')), h('p', { className: 'lab' }, 'Closed on'), days),
+        part('Address and map', '', field('Address', id => h('textarea', { id, rows: 3, maxLength: 240, value: d.address, oninput: e => set('address', e.target.value) })), line('map', 'Map location', '', { oninput: e => { set('map', e.target.value); look.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(e.target.value)}`; } }), h('small', {}, 'In Google Maps on a laptop, right click your building and click the two numbers to copy them. Paste them here.'), h('p', {}, look)),
+        part('Social links', 'Leave one empty to hide its icon.', line('facebook', 'Facebook'), line('instagram', 'Instagram'), line('linkedin', 'LinkedIn'), line('youtube', 'YouTube', 'Your channel')),
+        h('section', { className: 'panel wide' }, h('h2', {}, 'About the business'), ...field('About text', id => h('textarea', { id, rows: 6, maxLength: 2400, value: d.about.join('\n\n'), oninput: e => set('about', e.target.value.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean)) }), 'Leave an empty line to start a new paragraph'), h('div', { className: 'two' }, h('div', {}, ...line('gst', 'GST number', '', { maxLength: 20 })), h('div', {}, ...line('payment', 'Payment', 'Ways to pay', { maxLength: 120 })))));
+      page.querySelectorAll('select').forEach(Pick);
+      return [head('Details', 'Your phone number, address, opening hours and links. A change here shows everywhere on the website.'), page];
+    },
   };
 
   // Lists with an order: move up, move down, edit
@@ -188,11 +209,11 @@
     const f = h('form', { onsubmit: async e => { e.preventDefault(); if (go.disabled) return; why.textContent = ''; go.disabled = true; await onsave(why); go.disabled = false; } },
       h('div', { className: 'top' }, h('h2', {}, title), h('button', { type: 'button', className: 'x', 'aria-label': 'Close', onclick: () => $('edit').close() }, '×')), ...body,
       h('div', { className: 'feet' }, why, go, h('button', { type: 'button', className: 'btn line', onclick: () => $('edit').close() }, 'Cancel'), extra?.(why)));
-    $('edit').replaceChildren(f); $('edit').showModal(); $('edit').scrollTop = 0; return go;
+    $('edit').replaceChildren(f); f.querySelectorAll('select').forEach(Pick); $('edit').showModal(); $('edit').scrollTop = 0; return go;
   }
   let n = 0;
   const field = (label, make, hint) => { const id = `f${++n}`, e = make(id); return [h('label', { htmlFor: id }, label, hint ? h('small', {}, ` ${hint}`) : null), e]; };
-  const rangePick = (v, set) => id => h('select', { id, onchange: e => set(e.target.value) }, ...base.RANGES.map(([k, t]) => h('option', { value: k, selected: k === v }, t)));
+  const rangePick = (v, set) => id => h('select', { id, onchange: e => set(e.target.value) }, ...base.RANGES.map(([k, t, img]) => h('option', { value: k, selected: k === v, 'data-img': `/img/c/${img}.webp` }, t)));
 
   // A photo is made smaller in the browser before it is sent, so a phone photo uploads quickly
   async function shrink(file) {
@@ -214,7 +235,7 @@
   function editProduct(p) {
     const d = copy(p || { id: '', range: kind && base.RANGES.some(r => r[0] === kind) ? kind : 'platform', name: '', price: null, text: '', spec: {} }), rows = Object.entries(d.spec); if (!p) rows.push(['Load capacity', ''], ['Size', ''], ['Material', '']);
     let price = d.price ? String(d.price) : '';
-    const specs = h('div'), drawSpecs = () => specs.replaceChildren(...rows.map((r, i) => h('div', { className: 'spec' }, h('input', { value: r[0], maxLength: 40, placeholder: 'Name', 'aria-label': 'Detail name', list: 'keys', oninput: e => { r[0] = e.target.value; } }), h('input', { value: r[1], maxLength: 120, placeholder: 'Value', 'aria-label': `Value of ${r[0] || 'detail'}`, oninput: e => { r[1] = e.target.value; } }), h('button', { type: 'button', className: 'x', 'aria-label': `Remove ${r[0] || 'detail'}`, onclick: () => { rows.splice(i, 1); drawSpecs(); } }, '×'))));
+    const specs = h('div'), drawSpecs = () => specs.replaceChildren(...rows.map((r, i) => h('div', { className: 'spec' }, Pick.suggest(h('input', { value: r[0], maxLength: 40, placeholder: 'Name', 'aria-label': 'Detail name', oninput: e => { r[0] = e.target.value; } }), keys), h('input', { value: r[1], maxLength: 120, placeholder: 'Value', 'aria-label': `Value of ${r[0] || 'detail'}`, oninput: e => { r[1] = e.target.value; } }), h('button', { type: 'button', className: 'x', 'aria-label': `Remove ${r[0] || 'detail'}`, onclick: () => { rows.splice(i, 1); drawSpecs(); } }, '×'))));
     drawSpecs();
     panel(p ? 'Edit product' : 'Add a product', [
       photoBox(thumb(d), d, img => { d.img = img; }),

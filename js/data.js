@@ -75,5 +75,18 @@ const QUESTIONS = [
   { q: 'Can I buy a shoe rack for my home directly from you?', a: 'Yes. We sell metal and wall mounted shoe racks direct to homes, offices and shops across PCMC and Maharashtra.' },
   { q: 'Do you supply cylinder trolleys to hospitals?', a: 'Yes. We make oxygen, single and double gas cylinder trolleys for hospitals, clinics and industrial customers.' },
 ];
+// Business details. phone and whatsapp: country code and number, digits only. whatsapp: '' uses the phone number
+// closed: days of the week, 0 is Sunday. Empty text hides that line on the website
+const INFO = {
+  person: '', role: '', phone: '918530442227', phone2: '', whatsapp: '', email: 'creativeenterprises1992@gmail.com',
+  address: 'Gat No. 1323/1, Matruchaya Building, Zenda Chowk, Kudalwadi, Chikhali, Pune 411062, Maharashtra', map: '18.67753,73.79987',
+  open: '09:00', close: '17:30', closed: [4],
+  facebook: 'https://www.facebook.com/people/Creative-Enterprises/100066866160141/', instagram: 'https://www.instagram.com/creativenterprisesindia2025/', linkedin: 'https://www.linkedin.com/in/creative-enterprises-2a770b16b/', youtube: '',
+  gst: '27BKQPP0760H1ZT', payment: 'Cash, credit card, cheque, DD, online',
+  about: [
+    'Creative Enterprises was established in 2015 and makes a wide range of material handling equipment from its unit in Chikhali: platform, wire mesh, cylinder, tool and garbage trolleys, storage carts, workstations and metal shoe racks.',
+    'Customers come to us for a fine finish, durable builds, competitive pricing and delivery on time.',
+  ],
+};
 const NOTICE = ''; // one line above the header on every page
 const LIVE = false; // true when the admin page's server sends this file

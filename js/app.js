@@ -1,6 +1,6 @@
 {
   const $ = id => document.getElementById(id);
-  const { byId, basket, calm, thumb: pic, wa, store, draft } = Shop, MAIL = 'creativeenterprises1992@gmail.com';
+  const { byId, basket, calm, thumb: pic, wa, store, draft } = Shop, MAIL = INFO.email;
 
   // Client logos
   const CLIENTS = ['Godrej', 'Bharat Forge', 'Client logo', 'Blumuno', 'Adler Pelzer Group', 'Wissen Baum', 'Dali & Samir Engineering', 'Gensol', 'Jyoti', 'Avtech', 'Prommada'];
@@ -57,6 +57,7 @@
   }
   $('q').oninput = draw;
   $('sort').onchange = () => glide(draw, 'vt-grid');
+  Pick($('sort'));
   $('all').onclick = () => glide(() => { all = true; draw(); }, 'vt-grid');
 
   // Enquiry
@@ -106,19 +107,11 @@
     const chat = document.querySelector('.chat'); chat.classList.add('typing');
     clearTimeout(typing); typing = setTimeout(() => chat.classList.remove('typing'), 900);
   };
-  // Opening hours in Pune: 9 am to 5:30 pm, closed on Thursday
-  const pune = new Date(Date.now() + 330 * 6e4), day = pune.getUTCDay(), mins = pune.getUTCHours() * 60 + pune.getUTCMinutes();
-  let next = mins < 540 ? 0 : 1; if ((day + next) % 7 === 4) next++;
-  $('hours').textContent = day !== 4 && mins >= 540 && mins < 1050 ? 'Open now, until 5:30 pm'
-    : `Opens ${next === 0 ? 'today' : next === 1 ? 'tomorrow' : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][(day + next) % 7]} at 9 am`;
-  // With the admin page running, a copy of the enquiry is kept when it is opened in WhatsApp or email
-  let kept = '';
-  if (LIVE) {
-    $('note').textContent = 'WhatsApp or your email app opens with the message ready. We keep a copy of your enquiry so that we can reply.';
-    const keep = way => { const text = message(); if (!text || text === kept) return; kept = text;
-      navigator.sendBeacon('/api/enquiry', JSON.stringify({ way, text, name: $('name').value, place: $('place').value, phone: $('phone').value })); };
-    $('sendwa').addEventListener('click', () => keep('WhatsApp')); $('sendmail').addEventListener('click', () => keep('Email'));
-  }
+  // Open or closed now, by the clock in Pune
+  const pune = new Date(Date.now() + 330 * 6e4), day = pune.getUTCDay(), mins = pune.getUTCHours() * 60 + pune.getUTCMinutes(), at = t => +t.slice(0, 2) * 60 + +t.slice(3);
+  let next = mins < at(INFO.open) ? 0 : 1; while (next < 8 && INFO.closed.includes((day + next) % 7)) next++;
+  $('hours').textContent = !INFO.closed.includes(day) && mins >= at(INFO.open) && mins < at(INFO.close) ? `Open now, until ${Shop.clock(INFO.close)}`
+    : `Opens ${next === 0 ? 'today' : next === 1 ? 'tomorrow' : Shop.DAYS[(day + next) % 7]} at ${Shop.clock(INFO.open)}`;
   $('form').onsubmit = e => { e.preventDefault(); $('sendwa').click(); };
   $('askcustom').onclick = () => { Shop.addBuild($('make').dataset.kind, $('make').dataset.text); fill(); drawBasket(); };
 

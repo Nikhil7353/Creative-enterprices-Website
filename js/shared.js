@@ -4,7 +4,16 @@ const Shop = (() => {
   const $ = id => document.getElementById(id);
   const root = live ? document.documentElement.dataset.root || '' : '../';
   const calm = live && matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const PHONE = '918530442227';
+  const PHONE = INFO.whatsapp || INFO.phone; // the number that WhatsApp opens
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const phone = n => /^91\d{10}$/.test(n) ? `+91 ${n.slice(2, 7)} ${n.slice(7)}` : `+${n}`;
+  const clock = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'am' : 'pm'}`; };
+  // "Friday to Wednesday" when the open days follow each other, otherwise their names
+  const openDays = () => {
+    const open = DAYS.map((_, i) => !INFO.closed.includes(i)), starts = open.flatMap((o, i) => o && !open[(i + 6) % 7] ? [i] : []), n = open.filter(Boolean).length;
+    if (n === 7) return 'Every day'; const names = open.flatMap((o, i) => o ? [DAYS[i]] : []);
+    return starts.length === 1 && n > 2 ? `${DAYS[starts[0]]} to ${DAYS[(starts[0] + n - 1) % 7]}` : names.join(', ');
+  };
   const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
   const store = { // remembers the enquiry on this device; the site works without it
     get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -14,7 +23,7 @@ const Shop = (() => {
   const FACTS = [['Load capacity', v => 'Carries ' + v], ['Capacity', v => 'Holds ' + v], ['Seats', v => `Seats ${v}`], ['Cylinders', v => v === '1' ? 'One cylinder' : `${v} cylinders`], ['Shelves', v => `${v} shelves`], ['Drawers', v => `${v} drawers`], ['Platform', v => v], ['Mount', v => `${v} mounted`.replace('Floor or wall mounted', 'Floor or wall')], ['Material', v => v], ['Build', v => v], ['Size', v => v]];
 
   const S = {
-    byId, store, basket, calm, PHONE, listeners: [],
+    byId, store, basket, calm, PHONE, DAYS, phone, clock, listeners: [],
     draft: live ? store.get('ce-draft', {}) : {},
     // Photos added on the admin page live at /media/
     pic: id => byId[id]?.img ? `/media/${byId[id].img}-p` : `${root}img/p/${id}.webp`, thumb: id => byId[id]?.img ? `/media/${byId[id].img}-c` : `${root}img/c/${id}.webp`,
@@ -49,6 +58,26 @@ const Shop = (() => {
   if (!live) return S;
 
   if (NOTICE) { const n = document.createElement('p'); n.className = 'notice'; n.textContent = NOTICE; document.querySelector('header').before(n); }
+
+  // Business details from the admin page. Every place that shows one is marked with data-info
+  const hours = `${openDays()}, ${clock(INFO.open)} to ${clock(INFO.close)}`, show = { ...INFO, hours, closed: INFO.closed.map(i => DAYS[i]).join(', '), person: [INFO.person, INFO.role].filter(Boolean).join(', ') };
+  document.querySelectorAll('a[href^="tel:"]').forEach(a => { a.href = `tel:+${INFO.phone}`; });
+  document.querySelectorAll('a[href^="mailto:"]').forEach(a => { a.href = `mailto:${INFO.email}`; });
+  document.querySelectorAll('[data-info]').forEach(e => {
+    const k = e.dataset.info, v = show[k];
+    if (k === 'about') return e.replaceChildren(...v.map(t => Object.assign(document.createElement('p'), { textContent: t })));
+    (e.closest('dl>div') && k !== 'phone2' ? e.closest('dl>div') : e).hidden = !v; if (!v) return;
+    if (e.classList.contains('soc')) e.href = v;
+    else if (k === 'phone' || k === 'phone2') { e.textContent = phone(v); if (e.tagName === 'A') e.href = `tel:+${v}`; }
+    else if (k === 'email') e.replaceChildren(...v.split(/(?=\d+@|@)/).flatMap((t, i) => i ? [document.createElement('wbr'), t] : [t]));
+    else e.textContent = v;
+  });
+  const map = document.querySelector('.where iframe');
+  if (map && !map.src.includes(`!2d${INFO.map.split(',')[1]}!3d${INFO.map.split(',')[0]}!`)) { map.src = `https://www.google.com/maps?q=${INFO.map}&z=16&output=embed`; }
+  document.querySelectorAll('a[href*="google.com/maps/"]').forEach(a => { a.href = a.href.replace(/(destination|query)=[^&]*/, `$1=${INFO.map}`); });
+  const facts = [...document.querySelectorAll('script[type="application/ld+json"]')].find(s => s.textContent.includes('LocalBusiness'));
+  if (facts) { const f = JSON.parse(facts.textContent); Object.assign(f, { telephone: `+${INFO.phone}`, email: INFO.email, sameAs: [INFO.facebook, INFO.instagram, INFO.linkedin, INFO.youtube].filter(Boolean) });
+    Object.assign(f.openingHoursSpecification, { dayOfWeek: DAYS.filter((_, i) => !INFO.closed.includes(i)), opens: INFO.open, closes: INFO.close }); if (LIVE) f.address = INFO.address; facts.textContent = JSON.stringify(f); }
 
   $('menu').onclick = () => $('menu').setAttribute('aria-expanded', $('nav').classList.toggle('open'));
   document.querySelectorAll('[data-wa]').forEach(a => { a.href = S.wa('Hello Creative Enterprises, I have an enquiry.'); a.target = '_blank'; a.rel = 'noopener'; });

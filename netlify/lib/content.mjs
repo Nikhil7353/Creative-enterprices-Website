@@ -11,18 +11,18 @@ export const read = f => fs.readFileSync(path.join(bases.find(b => fs.existsSync
 export const store = name => getStore({ name, consistency: 'strong' });
 
 let first;
-export const defaults = () => first ??= JSON.parse(vm.runInNewContext(`${read('js/data.js')}\nJSON.stringify({ RANGES, PRODUCTS, REVIEWS, QUESTIONS })`));
+export const defaults = () => first ??= JSON.parse(vm.runInNewContext(`${read('js/data.js')}\nJSON.stringify({ RANGES, PRODUCTS, REVIEWS, QUESTIONS, INFO })`));
 
 export async function changes() {
   const hit = await store('content').getWithMetadata('site', { type: 'json' });
   return { data: hit?.data ?? {}, etag: hit?.etag ?? '' };
 }
 
-export function merge({ products = {}, reviews, questions, notice } = {}) {
-  const { RANGES, PRODUCTS, REVIEWS, QUESTIONS } = defaults(), known = new Set(PRODUCTS.map(p => p.id));
+export function merge({ products = {}, reviews, questions, notice, info } = {}) {
+  const { RANGES, PRODUCTS, REVIEWS, QUESTIONS, INFO } = defaults(), known = new Set(PRODUCTS.map(p => p.id));
   const list = [...PRODUCTS.map(p => products[p.id] ? { id: p.id, ...products[p.id] } : p), ...Object.entries(products).filter(([id]) => !known.has(id)).map(([id, p]) => ({ id, ...p }))]
     .filter(p => !p.hidden).sort((a, b) => !!b.first - !!a.first);
-  return { RANGES, PRODUCTS: list, REVIEWS: reviews ?? REVIEWS, QUESTIONS: questions ?? QUESTIONS, NOTICE: notice?.on ? notice.text : '' };
+  return { RANGES, PRODUCTS: list, REVIEWS: reviews ?? REVIEWS, QUESTIONS: questions ?? QUESTIONS, INFO: { ...INFO, ...info }, NOTICE: notice?.on ? notice.text : '' };
 }
 
 export const script = all => Object.entries({ ...all, LIVE: true }).map(([k, v]) => `const ${k} = ${JSON.stringify(v)};`).join('\n');
@@ -30,6 +30,22 @@ export const script = all => Object.entries({ ...all, LIVE: true }).map(([k, v])
 // The page templates put these texts straight into HTML, so nothing that could open a tag or close an attribute is kept
 export const plain = (v, max) => String(v ?? '').replace(/[<>`\u0000-\u001f\u2028\u2029]/g, ' ').replace(/"/g, '”').replace(/ {2,}/g, ' ').trim().slice(0, max);
 const MEDIA = /^[a-f0-9]{24}$/, ID = /^[a-z0-9][a-z0-9-]{1,79}$/;
+
+// Business details, checked one by one so that the message says what to correct
+const SITES = { facebook: /(^|\.)(facebook\.com|fb\.com)$/, instagram: /(^|\.)instagram\.com$/, linkedin: /(^|\.)linkedin\.com$/, youtube: /(^|\.)(youtube\.com|youtu\.be)$/ };
+function details(v) {
+  const fail = t => { throw new Error(t); };
+  const number = (x, name, must) => { let d = String(x ?? '').replace(/\D/g, '').replace(/^0+/, ''); if (!d && !must) return ''; if (d.length === 10) d = `91${d}`; return d.length > 10 && d.length < 16 ? d : fail(`Check the ${name}. Write 10 digits, or start with the country code.`); };
+  const time = x => /^([01]\d|2[0-3]):[0-5]\d$/.test(x) ? x : fail('Check the opening hours.');
+  const link = ([k, host]) => { const t = String(v[k] ?? '').trim(); if (!t) return [k, '']; let u; try { u = new URL(/^https?:/i.test(t) ? t : `https://${t}`); } catch { u = null; } return u && host.test(u.hostname) ? [k, plain(u.href.replace(/^http:/, 'https:'), 300)] : fail(`The ${k} link should be a ${k}.com address.`); };
+  const at = String(v.map ?? '').match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) ?? String(v.map ?? '').match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+  const email = plain(v.email, 100), address = plain(v.address, 240), about = (Array.isArray(v.about) ? v.about : []).map(t => plain(t, 700)).filter(Boolean).slice(0, 5), closed = [...new Set((v.closed ?? []).map(Number))].filter(d => Number.isInteger(d) && d >= 0 && d < 7).sort();
+  if (!/^[^\s@&?=]+@[^\s@&?=]+\.[a-z]{2,}$/i.test(email)) fail('Check the email address.');
+  if (!address) fail('Write the address.'); if (!about.length) fail('Write a few words about the business.'); if (closed.length > 6) fail('Keep at least one day open.');
+  if (!at || Math.abs(at[1]) > 90 || Math.abs(at[2]) > 180) fail('Check the map location. Copy the two numbers from Google Maps, such as 18.67753, 73.79987.');
+  if (time(v.open) >= time(v.close)) fail('The closing time should be after the opening time.');
+  return { person: plain(v.person, 60), role: plain(v.role, 60), phone: number(v.phone, 'phone number', true), phone2: number(v.phone2, 'second phone number'), whatsapp: number(v.whatsapp, 'WhatsApp number'), email, address, map: `${at[1]},${at[2]}`, open: v.open, close: v.close, closed, ...Object.fromEntries(Object.entries(SITES).map(link)), gst: plain(v.gst, 20).toUpperCase(), payment: plain(v.payment, 120), about };
+}
 
 // Keeps only known fields, in the right shape. Throws a sentence for the person when something is missing
 export function clean(input) {
@@ -56,6 +72,7 @@ export function clean(input) {
     out.questions = input.questions.slice(0, 40).map(x => ({ q: plain(x.q, 160), a: plain(x.a, 800) }));
     if (!out.questions.length || out.questions.some(x => !x.q || !x.a)) throw new Error('Every question needs an answer. Keep at least one question.');
   }
+  if (input?.info) out.info = details(input.info);
   if (input?.notice) out.notice = { on: !!input.notice.on && !!plain(input.notice.text, 160), text: plain(input.notice.text, 160) };
   return out;
 }

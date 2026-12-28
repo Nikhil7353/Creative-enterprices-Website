@@ -32,7 +32,7 @@ You need an internet connection for the fonts, the map and the videos.
 
 ## Admin page
 
-The admin page is at `/admin` on the Netlify website. It changes products, prices, photos, reviews, questions and the notice line, and lists the enquiries that visitors opened in WhatsApp or email. A change shows on the website without a new deploy.
+The admin page is at `/admin` on the Netlify website. It changes products, prices, photos, reviews, questions, the notice line and the business details (phone, WhatsApp, email, address, map, opening hours, social links, GST number and about text), and lists the enquiries that visitors opened in WhatsApp or email. A change shows on the website without a new deploy.
 
 **Set the password once:**
 
@@ -56,6 +56,7 @@ To run it on your computer, put `ADMIN_PASSWORD=...` in a file named `.env` (git
 | `js/data.js` | Products, prices and specifications |
 | `js/shared.js` | Enquiry list, product cards and the header |
 | `js/app.js` | Catalogue and enquiry form |
+| `js/pick.js`, `css/pick.css` | Dropdowns, used by the website and the admin page |
 | `js/item.js` | Product page |
 | `js/maker.js` | Size maker: products, slider limits and options |
 | `js/scenes.js` | 3D models and scenes |

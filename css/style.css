@@ -78,7 +78,7 @@ button{cursor:pointer}
 .tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:24px 0}
 .tools input{flex:1 1 280px}
 input,select,textarea{width:100%;min-height:50px;padding:10px 14px;border:1px solid #8b8da3;border-radius:4px;background:#fff;font-size:17px}
-.tools select{flex:0 1 220px;width:auto}
+.tools .pick-box{flex:0 1 240px}.tools .pick{min-height:50px;border-color:#8b8da3;font-size:17px}
 #found{font-weight:500}
 .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 20px}
 .card{display:flex;flex-direction:column;position:relative}
@@ -410,7 +410,7 @@ h1 .w>span{display:inline-block;animation:up .9s calc(var(--i)*70ms + .1s) cubic
  .kinds{order:2;padding-block:16px 10px;flex:none}
  .custom .view{order:3;position:sticky;top:68px;z-index:2;height:min(60vw,34svh,320px);background:linear-gradient(#fdfdfe,#eeeff5);box-shadow:0 8px 14px -10px #1d1f5e50}
  .custom label{margin-top:12px}.custom .opts{margin-top:14px}
- .tools{gap:10px}.tools input{flex:1 1 100%}.tools select{flex:1 1 0;min-width:0}
+ .tools{gap:10px}.tools input{flex:1 1 100%}.tools .pick-box{flex:1 1 0}
 }
 @media(min-width:600px) and (max-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.shed{display:grid}}
 @media(max-width:560px){
@@ -486,3 +486,6 @@ h1 .w>span{display:inline-block;animation:up .9s calc(var(--i)*70ms + .1s) cubic
 .notice{margin:0;max-width:none;padding:9px max(var(--x),calc((100vw - 1400px)/2));background:var(--deep);color:#fff;font-weight:600;text-align:center;overflow-wrap:anywhere}
 @media(min-width:700px){.pair{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:699px){.pair p:nth-child(1){grid-column:1/-1}}
+/* Business details from the admin page */
+[data-info][hidden],dl>div[hidden]{display:none!important}
+dd [data-info=phone2]{display:block}
