@@ -46,6 +46,7 @@ You need an internet connection for the fonts, the map and the videos.
 | `js/motion.js` | Scroll and entrance animations |
 | `js/three.min.js` | The three.js library, version r149 |
 | `img/p/` | Product photos |
+| `img/c/` | The same photos trimmed for the product cards |
 | `assets/pdf/` | Brochure |
 | `tools/build.js` | Writes the product pages and `sitemap.xml` |
 | `vercel.json` | Vercel settings, and the old page addresses sent to the new ones |
@@ -62,7 +63,7 @@ You need an internet connection for the fonts, the map and the videos.
    ```
 4. Commit and push all the changed files.
 
-To add a product, copy a line in `js/data.js`, give it a new `id`, and save its photo as `img/p/<id>.webp`. Then update the "46 products" text in `index.html` if the total changes.
+To add a product, copy a line in `js/data.js`, give it a new `id`, and save its photo as `img/p/<id>.webp` and a copy for the card as `img/c/<id>.webp`. Then update the "46 products" text in `index.html` if the total changes.
 
 Run the same command after changing the header, the footer or the size maker section in `index.html`, because the product pages copy them.
 

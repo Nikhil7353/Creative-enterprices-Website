@@ -37,7 +37,7 @@
     [...row.children].forEach(i => { const c = i.cloneNode(); c.alt = ''; c.setAttribute('aria-hidden', 'true'); row.append(c); });
 
     // Entrances: only for things still below the screen
-    const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px 0px -8%' });
+    const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px' });
     const rise = list => list.forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight) return; el.classList.add('rise'); el.style.setProperty('--i', i); seen.observe(el);
       el.addEventListener('transitionend', e => { if (e.target === el && e.propertyName === 'transform') el.classList.remove('rise', 'in'); }); });
     for (const g of ['.head', '.ranges button', '.weld>div>*', '.custom form>*', '.words>*', '.shed figure:not(.gate)', '.top-line,#rlist', '.films h2,.films a', '.ask h2,.ask details', '.contact form>*', '.side>*', 'address>*', '.cols>*']) rise(all(g));

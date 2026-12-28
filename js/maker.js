@@ -21,7 +21,7 @@ const Maker = (() => {
   const api = { TYPES, COATS, typeFor, now: null, draw: () => {}, show, fit };
   let type = TYPES[0], coat = COATS[0];
 
-  $('kinds').innerHTML = TYPES.map(t => `<button type="button" data-kind="${t.id}"><img src="${Shop.pic(t.img)}" alt="">${t.name}</button>`).join('');
+  $('kinds').innerHTML = TYPES.map(t => `<button type="button" data-kind="${t.id}"><img src="${Shop.thumb(t.img)}" alt="">${t.name}</button>`).join('');
   $('kinds').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.kind); };
   $('mC').innerHTML = COATS.map(([n, c]) => `<button type="button" style="--c:${c}" aria-label="${n}" title="${n}"></button>`).join('');
   $('mC').onclick = e => { const i = [...$('mC').children].indexOf(e.target.closest('button')); if (i >= 0) { coat = COATS[i]; read(); } };

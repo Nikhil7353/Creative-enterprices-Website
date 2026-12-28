@@ -1,6 +1,6 @@
 {
   const $ = id => document.getElementById(id);
-  const { byId, basket, calm, pic, wa, store, draft } = Shop, MAIL = 'creativeenterprises1992@gmail.com';
+  const { byId, basket, calm, thumb: pic, wa, store, draft } = Shop, MAIL = 'creativeenterprises1992@gmail.com';
 
   // Client logos
   const CLIENTS = ['Godrej', 'Bharat Forge', 'Client logo', 'Blumuno', 'Adler Pelzer Group', 'Wissen Baum', 'Dali & Samir Engineering', 'Gensol', 'Jyoti', 'Avtech', 'Prommada'];
@@ -18,10 +18,11 @@
     });
     const dir = $('sort').value;
     if (dir) list = [...list].sort((a, b) => !a.price - !b.price || (dir === 'up' ? a.price - b.price : b.price - a.price));
+    const few = innerWidth <= 560 ? 8 : 12;
     const short = !range && !words.length && !all;
     const total = list.length;
-    if (short && !dir) list = RANGES.flatMap(r => PRODUCTS.filter(p => p.range === r[0]).slice(0, 2)).slice(0, 12);
-    else if (short) list = list.slice(0, 12);
+    if (short && !dir) { const two = RANGES.map(r => PRODUCTS.filter(p => p.range === r[0])); list = few < 12 ? [0, 1].flatMap(i => two.map(t => t[i])).slice(0, few) : two.flatMap(t => t.slice(0, 2)).slice(0, few); }
+    else if (short) list = list.slice(0, few);
     $('found').textContent = short ? `Showing ${list.length} of ${total}` : `${total} ${total === 1 ? 'product' : 'products'}`;
     $('all').parentElement.hidden = !short;
     $('all').textContent = `Show all ${PRODUCTS.length} products`;

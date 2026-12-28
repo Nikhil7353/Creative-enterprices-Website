@@ -16,7 +16,7 @@ const Shop = (() => {
   const S = {
     byId, store, basket, calm, PHONE, listeners: [],
     draft: live ? store.get('ce-draft', {}) : {},
-    pic: id => `${root}img/p/${id}.webp`,
+    pic: id => `${root}img/p/${id}.webp`, thumb: id => `${root}img/c/${id}.webp`,
     page: id => `${root}product/${id}.html`,
     home: hash => `${root}index.html#${hash}`,
     price: p => p.price ? `<span class="price">₹${p.price.toLocaleString('en-IN')}</span>` : '<span class="price askp">Ask for price</span>',
@@ -24,7 +24,7 @@ const Shop = (() => {
     // Two facts for the card, the most useful first
     brief: p => FACTS.filter(([k]) => p.spec[k]).slice(0, 2).map(([k, f], i) => i ? f(p.spec[k]).replace(/^[A-Z](?=[a-z])/, c => c.toLowerCase()) : f(p.spec[k])).join(', '),
     addBtn: id => `<button class="add ${basket[id] ? 'in' : ''}" data-add="${id}" aria-label="${basket[id] ? 'Remove' : 'Add'} ${byId[id].name} ${basket[id] ? 'from' : 'to'} enquiry">${basket[id] ? 'Added' : 'Add'}</button>`,
-    card: p => `<article class="card" style="--n:p-${p.id}"><a class="pic" href="${S.page(p.id)}" tabindex="-1" aria-hidden="true"><img src="${S.pic(p.id)}" alt="" loading="lazy"></a><h3><a href="${S.page(p.id)}">${p.name}</a></h3><p>${S.brief(p)}</p><footer>${S.price(p)}${S.addBtn(p.id)}</footer></article>`,
+    card: p => `<article class="card" style="--n:p-${p.id}"><a class="pic${p.photo ? ' full' : ''}" href="${S.page(p.id)}" tabindex="-1" aria-hidden="true"><img src="${S.thumb(p.id)}" alt="" loading="lazy"></a><h3><a href="${S.page(p.id)}">${p.name}</a></h3><p>${S.brief(p)}</p><footer>${S.price(p)}${S.addBtn(p.id)}</footer></article>`,
     set(id, n) { if (n > 0) basket[id] = n; else delete basket[id]; S.save(id); },
     save(id) { store.set('ce-enquiry', basket); const n = Object.keys(basket).length; $('count').textContent = n; $('count').hidden = !n; S.listeners.forEach(f => f(id)); },
     // A custom size becomes one line of the enquiry; the same product again replaces its line
