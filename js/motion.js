@@ -54,7 +54,7 @@
     const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); seen.unobserve(e.target); } }), { rootMargin: '0px' });
     const rise = list => list.forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight) return; el.classList.add('rise'); el.style.setProperty('--i', i); seen.observe(el);
       el.addEventListener('transitionend', e => { if (e.target === el && e.propertyName === 'transform') el.classList.remove('rise', 'in'); }); });
-    for (const g of ['.head', '.ranges button', '.weld>div>*', '.custom form>*', '.words>*', '.shed figure:not(.gate)', '.top-line,#rlist', '.films h2,.films a', '.ask h2,.ask details', '.contact form>*', '.side>*', 'address>*', '.cols>*']) rise(all(g));
+    for (const g of ['.head', '.ranges button', '.weld>div>*', '.custom form>*', '.words>*', '.shed figure:not(.gate)', '.top-line,#rlist', '.films h2,.films a', '.ask h2,.ask details', ...(location.hash === '#contact' ? [] : ['.contact form>*', '.side>*']), 'address>*', '.cols>*']) rise(all(g));
     for (let i = 0, c = all('.grid .card'); i < c.length; i += 4) rise(c.slice(i, i + 4));
 
     // Cards lean towards the pointer

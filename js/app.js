@@ -10,12 +10,22 @@
   let range = '', all = false;
   $('ranges').innerHTML = RANGES.map(([k, n, img]) => `<button data-range="${k}" aria-pressed="false"><img src="${pic(img)}" alt="">${n}<small>${PRODUCTS.filter(p => p.range === k).length} products</small></button>`).join('');
 
+  // Search forgives spelling ("trolly", "cylender"), joined units ("300kg") and other names for the same thing
+  const ALSO = { cart: 'trolley', carts: 'trolley', bin: 'garbage', dustbin: 'garbage', trash: 'garbage', waste: 'garbage', workbench: 'workstation', footwear: 'shoe', chappal: 'shoe', sandal: 'shoe', lpg: 'gas', medical: 'hospital', trolleys: 'trolley', rust: 'stainless', ss: 'stainless', ms: 'mild', lorry: 'trolley', wheelbarrow: 'garbage', almirah: 'rack', cupboard: 'rack', stairs: 'stair' };
+  const SKIP = new Set(['for', 'with', 'and', 'the', 'of', 'a', 'in', 'to', 'price', 'rate', 'buy', 'pune', 'x']);
+  const terms = t => t.toLowerCase().replace(/(\d)([a-z])/g, '$1 $2').split(/[^a-z0-9]+/).filter(w => w && !SKIP.has(w));
+  const HAY = new Map(), hay = p => HAY.get(p) || HAY.set(p, [p.name, p.text, RANGES.find(r => r[0] === p.range)[1], ...Object.entries(p.spec).flat()].join(' ').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)).get(p);
+  const slip = (a, b, max) => { let row = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const now = [i]; for (let j = 1; j <= b.length; j++) now[j] = Math.min(row[j] + 1, now[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1])); row = now; } return row[b.length] <= max; };
+  const real = new Map(), exists = w => real.has(w) ? real.get(w) : real.set(w, PRODUCTS.some(p => hay(p).some(h => h.startsWith(w)))).get(w);
+  const hits = (w, list) => { if (/^\d+$/.test(w)) return list.includes(w); const near = w.length < 5 || ALSO[w] || exists(w) ? 0 : w.length < 8 ? 1 : 2;
+    return list.some(h => h.startsWith(w) || (w.length > 3 && w.endsWith('s') && h.startsWith(w.slice(0, -1))) || (near && Math.abs(h.length - w.length) <= near && slip(w, h, near))) || (ALSO[w] && ALSO[w] !== w && list.some(h => h.startsWith(ALSO[w]))); };
+
   function draw() {
-    const words = $('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-    let list = PRODUCTS.filter(p => {
-      const hay = [p.name, p.text, RANGES.find(r => r[0] === p.range)[1], ...Object.entries(p.spec).flat()].join(' ').toLowerCase();
-      return (!range || p.range === range) && words.every(w => hay.includes(w));
-    });
+    const words = terms($('q').value);
+    let list = PRODUCTS.filter(p => (!range || p.range === range) && words.every(w => hits(w, hay(p))));
+    // Products named after the search come first
+    const named = p => words.filter(w => hits(w, terms(p.name))).length;
+    if (words.length) list.sort((a, b) => named(b) - named(a));
     const dir = $('sort').value;
     if (dir) list = [...list].sort((a, b) => !a.price - !b.price || (dir === 'up' ? a.price - b.price : b.price - a.price));
     const few = innerWidth <= 560 ? 8 : 12;
@@ -27,7 +37,8 @@
     $('all').parentElement.hidden = !short;
     $('all').textContent = `Show all ${PRODUCTS.length} products`;
     $('grid').innerHTML = list.map(Shop.card).join('')
-      || '<p class="none">Nothing matches that search. Try a shorter word, or ask us to make it for you.</p>';
+      || `<div class="none"><p><b>We could not find that.</b> We build to order, so ask us if we can make it.</p><p class="acts"><a class="btn go" target="_blank" rel="noopener" href="${wa(`Hello Creative Enterprises, can you make this? ${$('q').value.trim()}`)}">Ask on WhatsApp</a><button type="button" class="btn ink2" id="wipe">See all products</button></p></div>`;
+    if ($('wipe')) $('wipe').onclick = () => { $('q').value = ''; range = ''; all = true; draw(); };
     document.querySelectorAll('[data-range]').forEach(b => b.setAttribute('aria-pressed', b.dataset.range === range));
   }
   // Cards glide to their new places where the browser can do it
@@ -75,9 +86,11 @@
   function drawBasket() {
     const ids = Object.keys(basket);
     $('basket').innerHTML = ids.length
-      ? `<ul class="basket">${ids.map(id => `<li${id === fresh ? ' class="new"' : ''}><img src="${pic(id)}" alt=""><span>${byId[id].name}</span><button type="button" data-step="-1" data-id="${id}" aria-label="One less ${byId[id].name}">−</button><output>${basket[id]}</output><button type="button" data-step="1" data-id="${id}" aria-label="One more ${byId[id].name}">+</button></li>`).join('')}</ul>`
+      ? `<ul class="basket">${ids.map(id => `<li${id === fresh ? ' class="new"' : ''}><img src="${pic(id)}" alt=""><span>${byId[id].name}</span><button type="button" data-step="-1" data-id="${id}" aria-label="One less ${byId[id].name}">−</button><output>${basket[id]}</output><button type="button" data-step="1" data-id="${id}" aria-label="One more ${byId[id].name}">+</button></li>`).join('')}</ul><p class="plus"><a href="#products">Add another product</a></p>`
       : '';
     fresh = '';
+    // Products already chosen: the "what" and "how many" questions are answered
+    $('form').classList.toggle('chosen', ids.length > 0 && !checked('pick').length && !checked('qty').length);
     links();
   }
   let typing = 0;
@@ -93,7 +106,7 @@
   $('hours').textContent = day !== 4 && mins >= 540 && mins < 1050 ? 'Open now, until 5:30 pm'
     : `Opens ${next === 0 ? 'today' : next === 1 ? 'tomorrow' : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][(day + next) % 7]} at 9 am`;
   $('form').onsubmit = e => { e.preventDefault(); $('sendwa').click(); };
-  $('askcustom').onclick = () => { Shop.addBuild($('make').dataset.kind, $('make').dataset.text); fill(); links(); };
+  $('askcustom').onclick = () => { Shop.addBuild($('make').dataset.kind, $('make').dataset.text); fill(); drawBasket(); };
 
   Shop.listeners.push(id => { if (basket[id] === 1) fresh = id; draw(); drawBasket(); });
   addEventListener('click', e => {
