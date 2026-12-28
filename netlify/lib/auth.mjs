@@ -3,8 +3,10 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { store } from './content.mjs';
 
 const DAYS = 14, NAME = 'ce_admin', SHORTEST = 10;
-const password = () => process.env.ADMIN_PASSWORD ?? '';
+const password = () => (globalThis.Netlify?.env?.get('ADMIN_PASSWORD') ?? process.env.ADMIN_PASSWORD ?? '').trim();
 export const ready = () => password().length >= SHORTEST;
+// Tells the sign-in page which step is missing. Nobody can sign in while either is true
+export const missing = () => password() ? 'short' : 'setup';
 export const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
 
 const hash = v => createHash('sha256').update(v).digest();
@@ -35,7 +37,7 @@ export async function signIn(given, ip) {
   const s = store('auth'), key = `tries/${hash(ip || 'unknown').toString('hex').slice(0, 32)}`;
   const was = await s.get(key, { type: 'json' }), now = Date.now(), tries = was && was.until > now ? was.n : 0;
   if (tries >= 8) return { status: 429, error: 'Too many wrong passwords. Wait 15 minutes and try again.' };
-  if (typeof given !== 'string' || given.length > 200 || !same(given, password())) {
+  if (typeof given !== 'string' || given.length > 200 || !same(given.trim(), password())) {
     await s.setJSON(key, { n: tries + 1, until: now + 15 * 6e4 });
     return { status: 401, error: 'That password is not right.' };
   }

@@ -1,7 +1,7 @@
 // Everything the admin page reads and saves. Every request needs a signed-in admin.
 import { randomBytes } from 'node:crypto';
 import { purgeCache } from '@netlify/cache';
-import { json, ownPage, ready, signOut, signedIn } from '../lib/auth.mjs';
+import { json, missing, ownPage, ready, signOut, signedIn } from '../lib/auth.mjs';
 import { changes, clean, defaults, store } from '../lib/content.mjs';
 
 const KEY = /^\d{13}-[a-f0-9]{12}$/, NEWEST = 200;
@@ -11,7 +11,7 @@ const kind = b => b.subarray(0, 4).toString('latin1') === 'RIFF' && b.subarray(8
 
 export default async req => {
   if (req.method !== 'GET' && !ownPage(req)) return json({ error: 'Not allowed.' }, 403);
-  if (!ready()) return json({ error: 'setup' }, 503);
+  if (!ready()) return json({ error: missing() }, 503);
   if (!await signedIn(req)) return json({ error: 'Please sign in.' }, 401);
   const [, what, id] = new URL(req.url).pathname.match(/^\/api\/admin\/(\w+)(?:\/([\w-]+))?$/) ?? [], act = `${req.method} ${what}`;
 

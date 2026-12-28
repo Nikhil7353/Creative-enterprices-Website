@@ -21,21 +21,22 @@
   const say = t => { $('toast').textContent = t; $('toast').classList.add('on'); clearTimeout(hide); hide = setTimeout(() => $('toast').classList.remove('on'), 4500); };
 
   // Sign in
+  const NEEDS = { setup: 'One step is left: choose your password.', short: 'Your password is too short. Make it at least 10 characters, then deploy again.' };
   function door(why) {
     $('edit').close(); $('app').hidden = $('bar').hidden = true; $('door').hidden = false;
-    $('ask').hidden = !!why; $('setup').hidden = why !== 'setup'; $('broken').hidden = !why || why === 'setup'; $('broken').textContent = why || '';
+    $('ask').hidden = !!why; $('setup').hidden = !NEEDS[why]; $('step').textContent = NEEDS[why] || ''; $('broken').hidden = !why || !!NEEDS[why]; $('broken').textContent = why || '';
     if (!why) $('password').focus();
   }
   $('login').onsubmit = async e => {
     e.preventDefault(); $('why').textContent = '';
     try { await call('login', 'POST', { password: $('password').value }); $('password').value = ''; if (work) { $('door').hidden = true; $('app').hidden = false; bar(); } else await open(); }
-    catch (x) { x.message === 'setup' ? door('setup') : ($('why').textContent = x.message, $('password').select()); }
+    catch (x) { NEEDS[x.message] ? door(x.message) : ($('why').textContent = x.message, $('password').select()); }
   };
   $('leave').onclick = async () => { if (dirty() && !$('leave').dataset.sure) { $('leave').dataset.sure = 1; $('leave').textContent = 'Leave without saving?'; return; } saved = text(work); await call('admin/logout', 'POST').catch(() => {}); location.reload(); };
 
   async function open() {
     try { take(await call('admin/content')); }
-    catch (e) { return e.status === 401 ? door() : door(e.message === 'setup' ? 'setup' : 'The admin page could not start. It works on the Netlify website, not on a copy opened from a folder.'); }
+    catch (e) { return e.status === 401 ? door() : door(NEEDS[e.message] ? e.message : 'The admin page could not start. It works on the Netlify website, not on a copy opened from a folder.'); }
     $('door').hidden = true; $('app').hidden = false; draw();
     call('admin/enquiries').then(a => { asks = a; tabs(); if (tab === 'asks') draw(); }).catch(e => say(e.message));
   }
